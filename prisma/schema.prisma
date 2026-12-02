@@ -1,3 +1,9 @@
+// DomKompas — identitet, pristup i SaaS deo.
+// Jedan tenant = jedan dom. Sve što pripada domu nosi `tenant_id`, a veze između tabela doma
+// idu preko složenog ključa (tenant_id, id), pa red ne može da pokazuje na red drugog doma.
+// Pravila koja Prisma ne izražava (mala slova u e-mailu, jedna aktivna dodela iste uloge)
+// su u SQL-u migracije 0001_init.
+
 generator client {
   provider = "prisma-client"
   output   = "../libs/database/src/generated/prisma"
@@ -7,6 +13,8 @@ datasource db {
   provider = "postgresql"
 }
 
+// ---------- enumi ----------
+
 enum UserStatus {
   ACTIVE
   SUSPENDED
@@ -14,14 +22,9 @@ enum UserStatus {
 }
 
 enum TenantStatus {
+  PENDING
   ACTIVE
   SUSPENDED
-  PENDING
-}
-
-enum FacilityStatus {
-  ACTIVE
-  INACTIVE
 }
 
 enum MembershipStatus {
@@ -31,140 +34,108 @@ enum MembershipStatus {
   REVOKED
 }
 
-enum RoleScope {
-  TENANT
-  FACILITY
+enum SessionMethod {
+  PASSWORD
+  GOOGLE
 }
 
-model User {
-  id    String @id @default(uuid()) @db.Uuid
-  email String @unique @db.VarChar(320)
+enum AuthLinkPurpose {
+  INVITE
+  RESET
+}
 
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+}
+
+// ---------- platforma ----------
+
+/// Osoba, jedna u celom sistemu. Prijava e-mailom (u bazi uvek malim slovima) ili
+/// korisničkim imenom doma (`memberships.username`) — zato e-mail nije obavezan.
+model User {
+  id              String     @id @default(uuid()) @db.Uuid
+  email           String?    @unique @db.VarChar(320)
   passwordHash    String?    @map("password_hash") @db.VarChar(255)
-  firstName       String     @map("first_name") @db.VarChar(30)
+  googleId        String?    @unique @map("google_id") @db.VarChar(255)
+  firstName       String     @map("first_name") @db.VarChar(60)
+  lastName        String     @map("last_name") @db.VarChar(60)
   phone           String?    @db.VarChar(30)
   status          UserStatus @default(ACTIVE)
+  /// Naš tim: otvara domove, podrška, pretplate. Ne vidi zdravstvene podatke.
+  isPlatformAdmin Boolean    @default(false) @map("is_platform_admin")
   emailVerifiedAt DateTime?  @map("email_verified_at") @db.Timestamptz(3)
   lastLoginAt     DateTime?  @map("last_login_at") @db.Timestamptz(3)
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  memberships        Membership[]
+  invitedMemberships Membership[]     @relation("MembershipInvitedBy")
+  assignedRoles      MembershipRole[] @relation("MembershipRoleAssignedBy")
+  sessions           Session[]
+  authLinks          AuthLink[]       @relation("AuthLinkUser")
+  createdAuthLinks   AuthLink[]       @relation("AuthLinkCreatedBy")
+
+  @@map("users")
+}
+
+/// Dom (tenant). `slug` je adresa doma (<slug>.<domen>); podaci za štampu idu u zaglavlje
+/// specifikacije, izveštaja i obrazaca.
+model Tenant {
+  id     String       @id @default(uuid()) @db.Uuid
+  name   String       @db.VarChar(150)
+  slug   String       @unique @db.VarChar(63)
+  status TenantStatus @default(PENDING)
+
+  // pravni podaci i zaglavlje za štampu
+  legalName          String? @map("legal_name") @db.VarChar(200)
+  subtitle           String? @db.VarChar(150)
+  registrationNumber String? @map("registration_number") @db.VarChar(50)
+  /// PIB
+  taxId              String? @map("tax_id") @db.VarChar(20)
+  bankAccount        String? @map("bank_account") @db.VarChar(50)
+  website            String? @db.VarChar(255)
+  /// Ključ fajla u skladištu (logo se ne čuva u bazi)
+  logoKey            String? @map("logo_key") @db.VarChar(255)
+
+  // adresa i kontakt
+  addressLine1 String? @map("address_line_1") @db.VarChar(150)
+  addressLine2 String? @map("address_line_2") @db.VarChar(150)
+  city         String? @db.VarChar(100)
+  postalCode   String? @map("postal_code") @db.VarChar(20)
+  countryCode  String  @default("RS") @map("country_code") @db.Char(2)
+  phone        String? @db.VarChar(30)
+  email        String? @db.VarChar(320)
+
+  timezone     String @default("Europe/Belgrade") @db.VarChar(50)
+  currencyCode String @default("RSD") @map("currency_code") @db.Char(3)
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  memberships Membership[]
-
-  @@index([status])
-  @@map("users")
-}
-
-model Tenant {
-  id                 String       @id @default(uuid()) @db.Uuid
-  name               String       @db.VarChar(150)
-  slug               String       @unique @db.VarChar(150)
-  legalName          String?      @map("legal_name") @db.VarChar(200)
-  registrationNumber String?      @map("registration_number") @db.VarChar(50)
-  status             TenantStatus @default(PENDING)
-  createdAt          DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt          DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
-
-  facilities  Facility[]
-  memberships Membership[]
-  roles       Role[]
+  memberships     Membership[]
+  roles           Role[]
+  membershipRoles MembershipRole[]
+  staffMembers    StaffMember[]
+  exchangeRates   ExchangeRate[]
+  sessions        Session[]
+  authLinks       AuthLink[]
+  subscription    Subscription?
+  invoices        Invoice[]
 
   @@index([status])
   @@map("tenants")
 }
 
-model Facility {
-  id           String  @id @default(uuid()) @db.Uuid
-  tenantId     String  @map("tenant_id") @db.Uuid
-  name         String  @db.VarChar(150)
-  slug         String  @db.VarChar(150)
-  addressLine1 String? @map("address_line_1") @db.VarChar(150)
-  addressLine2 String? @map("address_line_2") @db.VarChar(150)
-
-  city        String? @db.VarChar(100)
-  postalCode  String? @map("postal_code") @db.VarChar(20)
-  countryCode String  @default("RS") @map("country_code") @db.Char(2)
-  phone       String? @db.VarChar(30)
-  email       String? @db.VarChar(320)
-
-  timezone     String @default("Europe/Belgrade") @db.VarChar(50)
-  currencyCode String @default("RSD") @map("currency_code") @db.Char(3)
-
-  status    FacilityStatus @default(ACTIVE)
-  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
-
-  roleAssignments MembershipRoleAssignment[]
-
-  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-
-  @@unique([tenantId, id])
-  @@unique([tenantId, slug])
-  @@index([tenantId, status])
-  @@map("facilities")
-}
-
-model Membership {
-  id String @id @default(uuid()) @db.Uuid
-
-  tenantId String @map("tenant_id") @db.Uuid
-  userId   String @map("user_id") @db.Uuid
-
-  status MembershipStatus @default(INVITED)
-
-  joinedAt DateTime? @map("joined_at") @db.Timestamptz(3)
-
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
-
-  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
-
-  roleAssignments MembershipRoleAssignment[]
-
-  @@unique([tenantId, userId])
-  @@unique([tenantId, id])
-  @@index([userId, status])
-  @@index([tenantId, status])
-  @@map("memberships")
-}
-
-model Role {
-  id       String @id @default(uuid()) @db.Uuid
-  tenantId String @map("tenant_id") @db.Uuid
-  key      String @db.VarChar(80)
-
-  name        String  @db.VarChar(100)
-  description String? @db.VarChar(255)
-
-  scope    RoleScope
-  isSystem Boolean   @default(false) @map("is_system")
-
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
-
-  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-
-  permissions RolePermission[]
-
-  assignments MembershipRoleAssignment[]
-
-  @@unique([tenantId, id])
-  @@unique([tenantId, id, scope])
-  @@unique([tenantId, key])
-  @@index([tenantId, scope])
-  @@map("roles")
-}
-
+/// Katalog radnji (npr. `patients.discharge`). Pravimo ga mi (seed u migraciji); dom ga ne menja.
 model Permission {
-  id String @id @default(uuid()) @db.Uuid
-
-  key         String  @unique @db.VarChar(120)
-  module      String  @db.VarChar(60)
-  description String? @db.VarChar(255)
-
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  id          String   @id @default(uuid()) @db.Uuid
+  key         String   @unique @db.VarChar(120)
+  module      String   @db.VarChar(60)
+  description String?  @db.VarChar(255)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   roles RolePermission[]
 
@@ -172,13 +143,92 @@ model Permission {
   @@map("permissions")
 }
 
+/// Planovi pretplate. Ograničenje `null` = bez ograničenja.
+model Plan {
+  code             String   @id @db.VarChar(40)
+  name             String   @db.VarChar(100)
+  monthlyPrice     Decimal  @map("monthly_price") @db.Decimal(10, 2)
+  currencyCode     String   @default("RSD") @map("currency_code") @db.Char(3)
+  maxResidents     Int?     @map("max_residents")
+  maxStaffAccounts Int?     @map("max_staff_accounts")
+  storageMb        Int?     @map("storage_mb")
+  active           Boolean  @default(true)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  subscriptions Subscription[]
+
+  @@map("plans")
+}
+
+/// Stanje prijave (brojač pokušaja po IP-u ili nalogu). U bazi, jer API radi na više instanci.
+model RateLimit {
+  key     String   @id @db.VarChar(200)
+  count   Int      @default(0)
+  resetAt DateTime @map("reset_at") @db.Timestamptz(3)
+
+  @@index([resetAt])
+  @@map("rate_limits")
+}
+
+// ---------- članstvo i pristup (po domu) ----------
+
+/// Osoba u domu. Ista osoba u dva doma = dva članstva, jedan nalog.
+model Membership {
+  id          String           @id @default(uuid()) @db.Uuid
+  tenantId    String           @map("tenant_id") @db.Uuid
+  userId      String           @map("user_id") @db.Uuid
+  /// Prijava bez e-maila (npr. "sanja.p"), jedinstveno u domu
+  username    String?          @db.VarChar(30)
+  status      MembershipStatus @default(INVITED)
+  invitedById String?          @map("invited_by_id") @db.Uuid
+  invitedAt   DateTime?        @map("invited_at") @db.Timestamptz(3)
+  joinedAt    DateTime?        @map("joined_at") @db.Timestamptz(3)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  user      User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  invitedBy User?  @relation("MembershipInvitedBy", fields: [invitedById], references: [id], onDelete: SetNull)
+
+  roles MembershipRole[]
+
+  @@unique([tenantId, userId])
+  @@unique([tenantId, id])
+  @@unique([tenantId, username])
+  @@index([userId, status])
+  @@index([tenantId, status])
+  @@map("memberships")
+}
+
+/// Uloga doma. `isSystem` = naša podrazumevana uloga (owner, main-nurse, nurse, caregiver,
+/// doctor, physiotherapist, social-worker): dom joj menja dozvole, ali je ne briše.
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  key         String   @db.VarChar(80)
+  name        String   @db.VarChar(100)
+  description String?  @db.VarChar(255)
+  isSystem    Boolean  @default(false) @map("is_system")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  permissions RolePermission[]
+  assignments MembershipRole[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, key])
+  @@map("roles")
+}
+
 model RolePermission {
   tenantId     String @map("tenant_id") @db.Uuid
   roleId       String @map("role_id") @db.Uuid
   permissionId String @map("permission_id") @db.Uuid
 
-  role Role @relation(fields: [tenantId, roleId], references: [tenantId, id], onDelete: Cascade)
-
+  role       Role       @relation(fields: [tenantId, roleId], references: [tenantId, id], onDelete: Cascade)
   permission Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
 
   @@id([tenantId, roleId, permissionId])
@@ -186,26 +236,146 @@ model RolePermission {
   @@map("role_permissions")
 }
 
-model MembershipRoleAssignment {
-  id String @id @default(uuid()) @db.Uuid
+/// Dodela uloge članu doma. Ne briše se: `revokedAt` čuva istoriju.
+/// Najviše jedna aktivna dodela iste uloge (parcijalni indeks u migraciji).
+model MembershipRole {
+  id           String    @id @default(uuid()) @db.Uuid
+  tenantId     String    @map("tenant_id") @db.Uuid
+  membershipId String    @map("membership_id") @db.Uuid
+  roleId       String    @map("role_id") @db.Uuid
+  assignedById String?   @map("assigned_by_id") @db.Uuid
+  assignedAt   DateTime  @default(now()) @map("assigned_at") @db.Timestamptz(3)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
 
-  tenantId     String @map("tenant_id") @db.Uuid
-  membershipId String @map("membership_id") @db.Uuid
-  roleId       String @map("role_id") @db.Uuid
-
-  scope RoleScope
-
-  facilityId String? @map("facility_id") @db.Uuid
-
-  assignedAt DateTime  @default(now()) @map("assigned_at") @db.Timestamptz(3)
-  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(3)
-
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   membership Membership @relation(fields: [tenantId, membershipId], references: [tenantId, id], onDelete: Restrict)
-  role       Role       @relation(fields: [tenantId, roleId, scope], references: [tenantId, id, scope], onDelete: Restrict)
-  facility   Facility?  @relation(fields: [tenantId, facilityId], references: [tenantId, id], onDelete: Restrict)
+  role       Role       @relation(fields: [tenantId, roleId], references: [tenantId, id], onDelete: Restrict)
+  assignedBy User?      @relation("MembershipRoleAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
 
   @@index([tenantId, membershipId, revokedAt])
-  @@index([tenantId, facilityId, revokedAt])
   @@index([tenantId, roleId])
-  @@map("membership_role_assignments")
+  @@map("membership_roles")
+}
+
+/// Osoblje bez prijave (kuhinja, higijena, domaćin): vodi se u evidenciji doma, bez naloga.
+model StaffMember {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  firstName String   @map("first_name") @db.VarChar(60)
+  lastName  String   @map("last_name") @db.VarChar(60)
+  position  String   @db.VarChar(80)
+  phone     String?  @db.VarChar(30)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, active])
+  @@map("staff_members")
+}
+
+/// Niži i srednji kurs evra (obračun specifikacije), sa istorijom: važi od `validFrom`.
+model ExchangeRate {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  validFrom   DateTime @map("valid_from") @db.Date
+  lowerRate   Decimal  @map("lower_rate") @db.Decimal(12, 4)
+  middleRate  Decimal  @map("middle_rate") @db.Decimal(12, 4)
+  createdById String?  @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, validFrom])
+  @@map("exchange_rates")
+}
+
+// ---------- prijava ----------
+
+/// Sesija u jednom domu. Refresh token je nasumičan; u bazi je samo njegov heš (i prethodni,
+/// za otkrivanje krađe pri rotaciji). Promena doma = nova sesija.
+model Session {
+  id                String        @id @default(uuid()) @db.Uuid
+  userId            String        @map("user_id") @db.Uuid
+  tenantId          String        @map("tenant_id") @db.Uuid
+  tokenHash         String        @unique @map("token_hash") @db.Char(64)
+  prevTokenHash     String?       @map("prev_token_hash") @db.Char(64)
+  method            SessionMethod
+  userAgent         String?       @map("user_agent") @db.VarChar(300)
+  ipAddress         String?       @map("ip_address") @db.VarChar(45)
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt        DateTime      @default(now()) @map("last_used_at") @db.Timestamptz(3)
+  /// Ističe posle neaktivnosti (7 dana), pomera se pri svakom osvežavanju
+  expiresAt         DateTime      @map("expires_at") @db.Timestamptz(3)
+  /// Najkasnije ističe (30 dana od prijave)
+  absoluteExpiresAt DateTime      @map("absolute_expires_at") @db.Timestamptz(3)
+  revokedAt         DateTime?     @map("revoked_at") @db.Timestamptz(3)
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([userId, tenantId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+/// Jednokratni link: pozivnica u dom ili nova lozinka. U bazi je samo heš; nov link poništava stari.
+model AuthLink {
+  id          String          @id @default(uuid()) @db.Uuid
+  userId      String          @map("user_id") @db.Uuid
+  tenantId    String?         @map("tenant_id") @db.Uuid
+  purpose     AuthLinkPurpose
+  tokenHash   String          @unique @map("token_hash") @db.Char(64)
+  expiresAt   DateTime        @map("expires_at") @db.Timestamptz(3)
+  usedAt      DateTime?       @map("used_at") @db.Timestamptz(3)
+  createdById String?         @map("created_by_id") @db.Uuid
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      User    @relation("AuthLinkUser", fields: [userId], references: [id], onDelete: Cascade)
+  tenant    Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdBy User?   @relation("AuthLinkCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([userId, purpose])
+  @@map("auth_links")
+}
+
+// ---------- pretplata ----------
+
+/// Pretplata doma (jedna po domu).
+model Subscription {
+  id               String             @id @default(uuid()) @db.Uuid
+  tenantId         String             @unique @map("tenant_id") @db.Uuid
+  planCode         String             @map("plan_code") @db.VarChar(40)
+  status           SubscriptionStatus @default(TRIALING)
+  trialEndsAt      DateTime?          @map("trial_ends_at") @db.Timestamptz(3)
+  currentPeriodEnd DateTime?          @map("current_period_end") @db.Timestamptz(3)
+  canceledAt       DateTime?          @map("canceled_at") @db.Timestamptz(3)
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  plan   Plan   @relation(fields: [planCode], references: [code], onDelete: Restrict)
+
+  @@index([status, currentPeriodEnd])
+  @@map("subscriptions")
+}
+
+/// Faktura doma (kad se naplata vodi predračunom i uplatom na račun).
+model Invoice {
+  id           String    @id @default(uuid()) @db.Uuid
+  tenantId     String    @map("tenant_id") @db.Uuid
+  number       String    @unique @db.VarChar(40)
+  amount       Decimal   @db.Decimal(10, 2)
+  currencyCode String    @default("RSD") @map("currency_code") @db.Char(3)
+  issuedAt     DateTime  @map("issued_at") @db.Date
+  dueAt        DateTime  @map("due_at") @db.Date
+  paidAt       DateTime? @map("paid_at") @db.Date
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, issuedAt])
+  @@map("invoices")
 }

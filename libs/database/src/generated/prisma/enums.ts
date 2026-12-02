@@ -19,20 +19,12 @@ export type UserStatus = (typeof UserStatus)[keyof typeof UserStatus]
 
 
 export const TenantStatus = {
+  PENDING: 'PENDING',
   ACTIVE: 'ACTIVE',
-  SUSPENDED: 'SUSPENDED',
-  PENDING: 'PENDING'
+  SUSPENDED: 'SUSPENDED'
 } as const
 
 export type TenantStatus = (typeof TenantStatus)[keyof typeof TenantStatus]
-
-
-export const FacilityStatus = {
-  ACTIVE: 'ACTIVE',
-  INACTIVE: 'INACTIVE'
-} as const
-
-export type FacilityStatus = (typeof FacilityStatus)[keyof typeof FacilityStatus]
 
 
 export const MembershipStatus = {
@@ -45,9 +37,27 @@ export const MembershipStatus = {
 export type MembershipStatus = (typeof MembershipStatus)[keyof typeof MembershipStatus]
 
 
-export const RoleScope = {
-  TENANT: 'TENANT',
-  FACILITY: 'FACILITY'
+export const SessionMethod = {
+  PASSWORD: 'PASSWORD',
+  GOOGLE: 'GOOGLE'
 } as const
 
-export type RoleScope = (typeof RoleScope)[keyof typeof RoleScope]
+export type SessionMethod = (typeof SessionMethod)[keyof typeof SessionMethod]
+
+
+export const AuthLinkPurpose = {
+  INVITE: 'INVITE',
+  RESET: 'RESET'
+} as const
+
+export type AuthLinkPurpose = (typeof AuthLinkPurpose)[keyof typeof AuthLinkPurpose]
+
+
+export const SubscriptionStatus = {
+  TRIALING: 'TRIALING',
+  ACTIVE: 'ACTIVE',
+  PAST_DUE: 'PAST_DUE',
+  CANCELED: 'CANCELED'
+} as const
+
+export type SubscriptionStatus = (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus]

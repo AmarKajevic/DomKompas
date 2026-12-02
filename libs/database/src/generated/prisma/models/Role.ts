@@ -14,7 +14,8 @@ import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model Role
- * 
+ * Uloga doma. `isSystem` = naša podrazumevana uloga (owner, main-nurse, nurse, caregiver,
+ * doctor, physiotherapist, social-worker): dom joj menja dozvole, ali je ne briše.
  */
 export type RoleModel = runtime.Types.Result.DefaultSelection<Prisma.$RolePayload>
 
@@ -30,7 +31,6 @@ export type RoleMinAggregateOutputType = {
   key: string | null
   name: string | null
   description: string | null
-  scope: $Enums.RoleScope | null
   isSystem: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -42,7 +42,6 @@ export type RoleMaxAggregateOutputType = {
   key: string | null
   name: string | null
   description: string | null
-  scope: $Enums.RoleScope | null
   isSystem: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -54,7 +53,6 @@ export type RoleCountAggregateOutputType = {
   key: number
   name: number
   description: number
-  scope: number
   isSystem: number
   createdAt: number
   updatedAt: number
@@ -68,7 +66,6 @@ export type RoleMinAggregateInputType = {
   key?: true
   name?: true
   description?: true
-  scope?: true
   isSystem?: true
   createdAt?: true
   updatedAt?: true
@@ -80,7 +77,6 @@ export type RoleMaxAggregateInputType = {
   key?: true
   name?: true
   description?: true
-  scope?: true
   isSystem?: true
   createdAt?: true
   updatedAt?: true
@@ -92,7 +88,6 @@ export type RoleCountAggregateInputType = {
   key?: true
   name?: true
   description?: true
-  scope?: true
   isSystem?: true
   createdAt?: true
   updatedAt?: true
@@ -177,7 +172,6 @@ export type RoleGroupByOutputType = {
   key: string
   name: string
   description: string | null
-  scope: $Enums.RoleScope
   isSystem: boolean
   createdAt: Date
   updatedAt: Date
@@ -210,13 +204,12 @@ export type RoleWhereInput = {
   key?: Prisma.StringFilter<"Role"> | string
   name?: Prisma.StringFilter<"Role"> | string
   description?: Prisma.StringNullableFilter<"Role"> | string | null
-  scope?: Prisma.EnumRoleScopeFilter<"Role"> | $Enums.RoleScope
   isSystem?: Prisma.BoolFilter<"Role"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Role"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Role"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   permissions?: Prisma.RolePermissionListRelationFilter
-  assignments?: Prisma.MembershipRoleAssignmentListRelationFilter
+  assignments?: Prisma.MembershipRoleListRelationFilter
 }
 
 export type RoleOrderByWithRelationInput = {
@@ -225,19 +218,17 @@ export type RoleOrderByWithRelationInput = {
   key?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
-  scope?: Prisma.SortOrder
   isSystem?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
   permissions?: Prisma.RolePermissionOrderByRelationAggregateInput
-  assignments?: Prisma.MembershipRoleAssignmentOrderByRelationAggregateInput
+  assignments?: Prisma.MembershipRoleOrderByRelationAggregateInput
 }
 
 export type RoleWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   tenantId_id?: Prisma.RoleTenantIdIdCompoundUniqueInput
-  tenantId_id_scope?: Prisma.RoleTenantIdIdScopeCompoundUniqueInput
   tenantId_key?: Prisma.RoleTenantIdKeyCompoundUniqueInput
   AND?: Prisma.RoleWhereInput | Prisma.RoleWhereInput[]
   OR?: Prisma.RoleWhereInput[]
@@ -246,14 +237,13 @@ export type RoleWhereUniqueInput = Prisma.AtLeast<{
   key?: Prisma.StringFilter<"Role"> | string
   name?: Prisma.StringFilter<"Role"> | string
   description?: Prisma.StringNullableFilter<"Role"> | string | null
-  scope?: Prisma.EnumRoleScopeFilter<"Role"> | $Enums.RoleScope
   isSystem?: Prisma.BoolFilter<"Role"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Role"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Role"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   permissions?: Prisma.RolePermissionListRelationFilter
-  assignments?: Prisma.MembershipRoleAssignmentListRelationFilter
-}, "id" | "tenantId_id" | "tenantId_id_scope" | "tenantId_key">
+  assignments?: Prisma.MembershipRoleListRelationFilter
+}, "id" | "tenantId_id" | "tenantId_key">
 
 export type RoleOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -261,7 +251,6 @@ export type RoleOrderByWithAggregationInput = {
   key?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
-  scope?: Prisma.SortOrder
   isSystem?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -279,7 +268,6 @@ export type RoleScalarWhereWithAggregatesInput = {
   key?: Prisma.StringWithAggregatesFilter<"Role"> | string
   name?: Prisma.StringWithAggregatesFilter<"Role"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Role"> | string | null
-  scope?: Prisma.EnumRoleScopeWithAggregatesFilter<"Role"> | $Enums.RoleScope
   isSystem?: Prisma.BoolWithAggregatesFilter<"Role"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Role"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Role"> | Date | string
@@ -290,13 +278,12 @@ export type RoleCreateInput = {
   key: string
   name: string
   description?: string | null
-  scope: $Enums.RoleScope
   isSystem?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutRolesInput
   permissions?: Prisma.RolePermissionCreateNestedManyWithoutRoleInput
-  assignments?: Prisma.MembershipRoleAssignmentCreateNestedManyWithoutRoleInput
+  assignments?: Prisma.MembershipRoleCreateNestedManyWithoutRoleInput
 }
 
 export type RoleUncheckedCreateInput = {
@@ -305,12 +292,11 @@ export type RoleUncheckedCreateInput = {
   key: string
   name: string
   description?: string | null
-  scope: $Enums.RoleScope
   isSystem?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.RolePermissionUncheckedCreateNestedManyWithoutRoleInput
-  assignments?: Prisma.MembershipRoleAssignmentUncheckedCreateNestedManyWithoutRoleInput
+  assignments?: Prisma.MembershipRoleUncheckedCreateNestedManyWithoutRoleInput
 }
 
 export type RoleUpdateInput = {
@@ -318,13 +304,12 @@ export type RoleUpdateInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  scope?: Prisma.EnumRoleScopeFieldUpdateOperationsInput | $Enums.RoleScope
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutRolesNestedInput
   permissions?: Prisma.RolePermissionUpdateManyWithoutRoleNestedInput
-  assignments?: Prisma.MembershipRoleAssignmentUpdateManyWithoutRoleNestedInput
+  assignments?: Prisma.MembershipRoleUpdateManyWithoutRoleNestedInput
 }
 
 export type RoleUncheckedUpdateInput = {
@@ -333,12 +318,11 @@ export type RoleUncheckedUpdateInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  scope?: Prisma.EnumRoleScopeFieldUpdateOperationsInput | $Enums.RoleScope
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.RolePermissionUncheckedUpdateManyWithoutRoleNestedInput
-  assignments?: Prisma.MembershipRoleAssignmentUncheckedUpdateManyWithoutRoleNestedInput
+  assignments?: Prisma.MembershipRoleUncheckedUpdateManyWithoutRoleNestedInput
 }
 
 export type RoleCreateManyInput = {
@@ -347,7 +331,6 @@ export type RoleCreateManyInput = {
   key: string
   name: string
   description?: string | null
-  scope: $Enums.RoleScope
   isSystem?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -358,7 +341,6 @@ export type RoleUpdateManyMutationInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  scope?: Prisma.EnumRoleScopeFieldUpdateOperationsInput | $Enums.RoleScope
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -370,7 +352,6 @@ export type RoleUncheckedUpdateManyInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  scope?: Prisma.EnumRoleScopeFieldUpdateOperationsInput | $Enums.RoleScope
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -391,12 +372,6 @@ export type RoleTenantIdIdCompoundUniqueInput = {
   id: string
 }
 
-export type RoleTenantIdIdScopeCompoundUniqueInput = {
-  tenantId: string
-  id: string
-  scope: $Enums.RoleScope
-}
-
 export type RoleTenantIdKeyCompoundUniqueInput = {
   tenantId: string
   key: string
@@ -408,7 +383,6 @@ export type RoleCountOrderByAggregateInput = {
   key?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
-  scope?: Prisma.SortOrder
   isSystem?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -420,7 +394,6 @@ export type RoleMaxOrderByAggregateInput = {
   key?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
-  scope?: Prisma.SortOrder
   isSystem?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -432,7 +405,6 @@ export type RoleMinOrderByAggregateInput = {
   key?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
-  scope?: Prisma.SortOrder
   isSystem?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -485,14 +457,6 @@ export type RoleUncheckedUpdateManyWithoutTenantNestedInput = {
   deleteMany?: Prisma.RoleScalarWhereInput | Prisma.RoleScalarWhereInput[]
 }
 
-export type EnumRoleScopeFieldUpdateOperationsInput = {
-  set?: $Enums.RoleScope
-}
-
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type RoleCreateNestedOneWithoutPermissionsInput = {
   create?: Prisma.XOR<Prisma.RoleCreateWithoutPermissionsInput, Prisma.RoleUncheckedCreateWithoutPermissionsInput>
   connectOrCreate?: Prisma.RoleCreateOrConnectWithoutPermissionsInput
@@ -526,12 +490,11 @@ export type RoleCreateWithoutTenantInput = {
   key: string
   name: string
   description?: string | null
-  scope: $Enums.RoleScope
   isSystem?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.RolePermissionCreateNestedManyWithoutRoleInput
-  assignments?: Prisma.MembershipRoleAssignmentCreateNestedManyWithoutRoleInput
+  assignments?: Prisma.MembershipRoleCreateNestedManyWithoutRoleInput
 }
 
 export type RoleUncheckedCreateWithoutTenantInput = {
@@ -539,12 +502,11 @@ export type RoleUncheckedCreateWithoutTenantInput = {
   key: string
   name: string
   description?: string | null
-  scope: $Enums.RoleScope
   isSystem?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   permissions?: Prisma.RolePermissionUncheckedCreateNestedManyWithoutRoleInput
-  assignments?: Prisma.MembershipRoleAssignmentUncheckedCreateNestedManyWithoutRoleInput
+  assignments?: Prisma.MembershipRoleUncheckedCreateNestedManyWithoutRoleInput
 }
 
 export type RoleCreateOrConnectWithoutTenantInput = {
@@ -582,7 +544,6 @@ export type RoleScalarWhereInput = {
   key?: Prisma.StringFilter<"Role"> | string
   name?: Prisma.StringFilter<"Role"> | string
   description?: Prisma.StringNullableFilter<"Role"> | string | null
-  scope?: Prisma.EnumRoleScopeFilter<"Role"> | $Enums.RoleScope
   isSystem?: Prisma.BoolFilter<"Role"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Role"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Role"> | Date | string
@@ -593,12 +554,11 @@ export type RoleCreateWithoutPermissionsInput = {
   key: string
   name: string
   description?: string | null
-  scope: $Enums.RoleScope
   isSystem?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutRolesInput
-  assignments?: Prisma.MembershipRoleAssignmentCreateNestedManyWithoutRoleInput
+  assignments?: Prisma.MembershipRoleCreateNestedManyWithoutRoleInput
 }
 
 export type RoleUncheckedCreateWithoutPermissionsInput = {
@@ -607,11 +567,10 @@ export type RoleUncheckedCreateWithoutPermissionsInput = {
   key: string
   name: string
   description?: string | null
-  scope: $Enums.RoleScope
   isSystem?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  assignments?: Prisma.MembershipRoleAssignmentUncheckedCreateNestedManyWithoutRoleInput
+  assignments?: Prisma.MembershipRoleUncheckedCreateNestedManyWithoutRoleInput
 }
 
 export type RoleCreateOrConnectWithoutPermissionsInput = {
@@ -635,12 +594,11 @@ export type RoleUpdateWithoutPermissionsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  scope?: Prisma.EnumRoleScopeFieldUpdateOperationsInput | $Enums.RoleScope
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutRolesNestedInput
-  assignments?: Prisma.MembershipRoleAssignmentUpdateManyWithoutRoleNestedInput
+  assignments?: Prisma.MembershipRoleUpdateManyWithoutRoleNestedInput
 }
 
 export type RoleUncheckedUpdateWithoutPermissionsInput = {
@@ -649,11 +607,10 @@ export type RoleUncheckedUpdateWithoutPermissionsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  scope?: Prisma.EnumRoleScopeFieldUpdateOperationsInput | $Enums.RoleScope
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  assignments?: Prisma.MembershipRoleAssignmentUncheckedUpdateManyWithoutRoleNestedInput
+  assignments?: Prisma.MembershipRoleUncheckedUpdateManyWithoutRoleNestedInput
 }
 
 export type RoleCreateWithoutAssignmentsInput = {
@@ -661,7 +618,6 @@ export type RoleCreateWithoutAssignmentsInput = {
   key: string
   name: string
   description?: string | null
-  scope: $Enums.RoleScope
   isSystem?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -675,7 +631,6 @@ export type RoleUncheckedCreateWithoutAssignmentsInput = {
   key: string
   name: string
   description?: string | null
-  scope: $Enums.RoleScope
   isSystem?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -703,7 +658,6 @@ export type RoleUpdateWithoutAssignmentsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  scope?: Prisma.EnumRoleScopeFieldUpdateOperationsInput | $Enums.RoleScope
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -717,7 +671,6 @@ export type RoleUncheckedUpdateWithoutAssignmentsInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  scope?: Prisma.EnumRoleScopeFieldUpdateOperationsInput | $Enums.RoleScope
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -729,7 +682,6 @@ export type RoleCreateManyTenantInput = {
   key: string
   name: string
   description?: string | null
-  scope: $Enums.RoleScope
   isSystem?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -740,12 +692,11 @@ export type RoleUpdateWithoutTenantInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  scope?: Prisma.EnumRoleScopeFieldUpdateOperationsInput | $Enums.RoleScope
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.RolePermissionUpdateManyWithoutRoleNestedInput
-  assignments?: Prisma.MembershipRoleAssignmentUpdateManyWithoutRoleNestedInput
+  assignments?: Prisma.MembershipRoleUpdateManyWithoutRoleNestedInput
 }
 
 export type RoleUncheckedUpdateWithoutTenantInput = {
@@ -753,12 +704,11 @@ export type RoleUncheckedUpdateWithoutTenantInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  scope?: Prisma.EnumRoleScopeFieldUpdateOperationsInput | $Enums.RoleScope
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   permissions?: Prisma.RolePermissionUncheckedUpdateManyWithoutRoleNestedInput
-  assignments?: Prisma.MembershipRoleAssignmentUncheckedUpdateManyWithoutRoleNestedInput
+  assignments?: Prisma.MembershipRoleUncheckedUpdateManyWithoutRoleNestedInput
 }
 
 export type RoleUncheckedUpdateManyWithoutTenantInput = {
@@ -766,7 +716,6 @@ export type RoleUncheckedUpdateManyWithoutTenantInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  scope?: Prisma.EnumRoleScopeFieldUpdateOperationsInput | $Enums.RoleScope
   isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -808,7 +757,7 @@ export type RoleCountOutputTypeCountPermissionsArgs<ExtArgs extends runtime.Type
  * RoleCountOutputType without action
  */
 export type RoleCountOutputTypeCountAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.MembershipRoleAssignmentWhereInput
+  where?: Prisma.MembershipRoleWhereInput
 }
 
 
@@ -818,7 +767,6 @@ export type RoleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   key?: boolean
   name?: boolean
   description?: boolean
-  scope?: boolean
   isSystem?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -834,7 +782,6 @@ export type RoleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   key?: boolean
   name?: boolean
   description?: boolean
-  scope?: boolean
   isSystem?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -847,7 +794,6 @@ export type RoleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   key?: boolean
   name?: boolean
   description?: boolean
-  scope?: boolean
   isSystem?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -860,13 +806,12 @@ export type RoleSelectScalar = {
   key?: boolean
   name?: boolean
   description?: boolean
-  scope?: boolean
   isSystem?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type RoleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "key" | "name" | "description" | "scope" | "isSystem" | "createdAt" | "updatedAt", ExtArgs["result"]["role"]>
+export type RoleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "key" | "name" | "description" | "isSystem" | "createdAt" | "updatedAt", ExtArgs["result"]["role"]>
 export type RoleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   permissions?: boolean | Prisma.Role$permissionsArgs<ExtArgs>
@@ -885,7 +830,7 @@ export type $RolePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     tenant: Prisma.$TenantPayload<ExtArgs>
     permissions: Prisma.$RolePermissionPayload<ExtArgs>[]
-    assignments: Prisma.$MembershipRoleAssignmentPayload<ExtArgs>[]
+    assignments: Prisma.$MembershipRolePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -893,7 +838,6 @@ export type $RolePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     key: string
     name: string
     description: string | null
-    scope: $Enums.RoleScope
     isSystem: boolean
     createdAt: Date
     updatedAt: Date
@@ -1293,7 +1237,7 @@ export interface Prisma__RoleClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   tenant<T extends Prisma.TenantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantDefaultArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   permissions<T extends Prisma.Role$permissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Role$permissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RolePermissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  assignments<T extends Prisma.Role$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Role$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MembershipRoleAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignments<T extends Prisma.Role$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Role$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MembershipRolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1328,7 +1272,6 @@ export interface RoleFieldRefs {
   readonly key: Prisma.FieldRef<"Role", 'String'>
   readonly name: Prisma.FieldRef<"Role", 'String'>
   readonly description: Prisma.FieldRef<"Role", 'String'>
-  readonly scope: Prisma.FieldRef<"Role", 'RoleScope'>
   readonly isSystem: Prisma.FieldRef<"Role", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Role", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Role", 'DateTime'>
@@ -1761,23 +1704,23 @@ export type Role$permissionsArgs<ExtArgs extends runtime.Types.Extensions.Intern
  */
 export type Role$assignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the MembershipRoleAssignment
+   * Select specific fields to fetch from the MembershipRole
    */
-  select?: Prisma.MembershipRoleAssignmentSelect<ExtArgs> | null
+  select?: Prisma.MembershipRoleSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the MembershipRoleAssignment
+   * Omit specific fields from the MembershipRole
    */
-  omit?: Prisma.MembershipRoleAssignmentOmit<ExtArgs> | null
+  omit?: Prisma.MembershipRoleOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.MembershipRoleAssignmentInclude<ExtArgs> | null
-  where?: Prisma.MembershipRoleAssignmentWhereInput
-  orderBy?: Prisma.MembershipRoleAssignmentOrderByWithRelationInput | Prisma.MembershipRoleAssignmentOrderByWithRelationInput[]
-  cursor?: Prisma.MembershipRoleAssignmentWhereUniqueInput
+  include?: Prisma.MembershipRoleInclude<ExtArgs> | null
+  where?: Prisma.MembershipRoleWhereInput
+  orderBy?: Prisma.MembershipRoleOrderByWithRelationInput | Prisma.MembershipRoleOrderByWithRelationInput[]
+  cursor?: Prisma.MembershipRoleWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.MembershipRoleAssignmentScalarFieldEnum | Prisma.MembershipRoleAssignmentScalarFieldEnum[]
+  distinct?: Prisma.MembershipRoleScalarFieldEnum | Prisma.MembershipRoleScalarFieldEnum[]
 }
 
 /**

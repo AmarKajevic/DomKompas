@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model Permission
- * 
+ * Katalog radnji (npr. `patients.discharge`). Pravimo ga mi (seed u migraciji); dom ga ne menja.
  */
 export type PermissionModel = runtime.Types.Result.DefaultSelection<Prisma.$PermissionPayload>
 
