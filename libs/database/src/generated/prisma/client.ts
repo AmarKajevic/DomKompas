@@ -43,41 +43,81 @@ export { Prisma }
 
 /**
  * Model User
- * 
+ * Osoba, jedna u celom sistemu. Prijava e-mailom (u bazi uvek malim slovima) ili
+ * korisničkim imenom doma (`memberships.username`) — zato e-mail nije obavezan.
  */
 export type User = Prisma.UserModel
 /**
  * Model Tenant
- * 
+ * Dom (tenant). `slug` je adresa doma (<slug>.<domen>); podaci za štampu idu u zaglavlje
+ * specifikacije, izveštaja i obrazaca.
  */
 export type Tenant = Prisma.TenantModel
 /**
- * Model Facility
- * 
+ * Model Permission
+ * Katalog radnji (npr. `patients.discharge`). Pravimo ga mi (seed u migraciji); dom ga ne menja.
  */
-export type Facility = Prisma.FacilityModel
+export type Permission = Prisma.PermissionModel
+/**
+ * Model Plan
+ * Planovi pretplate. Ograničenje `null` = bez ograničenja.
+ */
+export type Plan = Prisma.PlanModel
+/**
+ * Model RateLimit
+ * Stanje prijave (brojač pokušaja po IP-u ili nalogu). U bazi, jer API radi na više instanci.
+ */
+export type RateLimit = Prisma.RateLimitModel
 /**
  * Model Membership
- * 
+ * Osoba u domu. Ista osoba u dva doma = dva članstva, jedan nalog.
  */
 export type Membership = Prisma.MembershipModel
 /**
  * Model Role
- * 
+ * Uloga doma. `isSystem` = naša podrazumevana uloga (owner, main-nurse, nurse, caregiver,
+ * doctor, physiotherapist, social-worker): dom joj menja dozvole, ali je ne briše.
  */
 export type Role = Prisma.RoleModel
-/**
- * Model Permission
- * 
- */
-export type Permission = Prisma.PermissionModel
 /**
  * Model RolePermission
  * 
  */
 export type RolePermission = Prisma.RolePermissionModel
 /**
- * Model MembershipRoleAssignment
- * 
+ * Model MembershipRole
+ * Dodela uloge članu doma. Ne briše se: `revokedAt` čuva istoriju.
+ * Najviše jedna aktivna dodela iste uloge (parcijalni indeks u migraciji).
  */
-export type MembershipRoleAssignment = Prisma.MembershipRoleAssignmentModel
+export type MembershipRole = Prisma.MembershipRoleModel
+/**
+ * Model StaffMember
+ * Osoblje bez prijave (kuhinja, higijena, domaćin): vodi se u evidenciji doma, bez naloga.
+ */
+export type StaffMember = Prisma.StaffMemberModel
+/**
+ * Model ExchangeRate
+ * Niži i srednji kurs evra (obračun specifikacije), sa istorijom: važi od `validFrom`.
+ */
+export type ExchangeRate = Prisma.ExchangeRateModel
+/**
+ * Model Session
+ * Sesija u jednom domu. Refresh token je nasumičan; u bazi je samo njegov heš (i prethodni,
+ * za otkrivanje krađe pri rotaciji). Promena doma = nova sesija.
+ */
+export type Session = Prisma.SessionModel
+/**
+ * Model AuthLink
+ * Jednokratni link: pozivnica u dom ili nova lozinka. U bazi je samo heš; nov link poništava stari.
+ */
+export type AuthLink = Prisma.AuthLinkModel
+/**
+ * Model Subscription
+ * Pretplata doma (jedna po domu).
+ */
+export type Subscription = Prisma.SubscriptionModel
+/**
+ * Model Invoice
+ * Faktura doma (kad se naplata vodi predračunom i uplatom na račun).
+ */
+export type Invoice = Prisma.InvoiceModel

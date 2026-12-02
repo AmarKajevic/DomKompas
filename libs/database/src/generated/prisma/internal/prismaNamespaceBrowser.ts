@@ -53,12 +53,19 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   User: 'User',
   Tenant: 'Tenant',
-  Facility: 'Facility',
+  Permission: 'Permission',
+  Plan: 'Plan',
+  RateLimit: 'RateLimit',
   Membership: 'Membership',
   Role: 'Role',
-  Permission: 'Permission',
   RolePermission: 'RolePermission',
-  MembershipRoleAssignment: 'MembershipRoleAssignment'
+  MembershipRole: 'MembershipRole',
+  StaffMember: 'StaffMember',
+  ExchangeRate: 'ExchangeRate',
+  Session: 'Session',
+  AuthLink: 'AuthLink',
+  Subscription: 'Subscription',
+  Invoice: 'Invoice'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -81,9 +88,12 @@ export const UserScalarFieldEnum = {
   id: 'id',
   email: 'email',
   passwordHash: 'passwordHash',
+  googleId: 'googleId',
   firstName: 'firstName',
+  lastName: 'lastName',
   phone: 'phone',
   status: 'status',
+  isPlatformAdmin: 'isPlatformAdmin',
   emailVerifiedAt: 'emailVerifiedAt',
   lastLoginAt: 'lastLoginAt',
   createdAt: 'createdAt',
@@ -97,21 +107,14 @@ export const TenantScalarFieldEnum = {
   id: 'id',
   name: 'name',
   slug: 'slug',
-  legalName: 'legalName',
-  registrationNumber: 'registrationNumber',
   status: 'status',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type TenantScalarFieldEnum = (typeof TenantScalarFieldEnum)[keyof typeof TenantScalarFieldEnum]
-
-
-export const FacilityScalarFieldEnum = {
-  id: 'id',
-  tenantId: 'tenantId',
-  name: 'name',
-  slug: 'slug',
+  legalName: 'legalName',
+  subtitle: 'subtitle',
+  registrationNumber: 'registrationNumber',
+  taxId: 'taxId',
+  bankAccount: 'bankAccount',
+  website: 'website',
+  logoKey: 'logoKey',
   addressLine1: 'addressLine1',
   addressLine2: 'addressLine2',
   city: 'city',
@@ -121,19 +124,57 @@ export const FacilityScalarFieldEnum = {
   email: 'email',
   timezone: 'timezone',
   currencyCode: 'currencyCode',
-  status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
-export type FacilityScalarFieldEnum = (typeof FacilityScalarFieldEnum)[keyof typeof FacilityScalarFieldEnum]
+export type TenantScalarFieldEnum = (typeof TenantScalarFieldEnum)[keyof typeof TenantScalarFieldEnum]
+
+
+export const PermissionScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  module: 'module',
+  description: 'description',
+  createdAt: 'createdAt'
+} as const
+
+export type PermissionScalarFieldEnum = (typeof PermissionScalarFieldEnum)[keyof typeof PermissionScalarFieldEnum]
+
+
+export const PlanScalarFieldEnum = {
+  code: 'code',
+  name: 'name',
+  monthlyPrice: 'monthlyPrice',
+  currencyCode: 'currencyCode',
+  maxResidents: 'maxResidents',
+  maxStaffAccounts: 'maxStaffAccounts',
+  storageMb: 'storageMb',
+  active: 'active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PlanScalarFieldEnum = (typeof PlanScalarFieldEnum)[keyof typeof PlanScalarFieldEnum]
+
+
+export const RateLimitScalarFieldEnum = {
+  key: 'key',
+  count: 'count',
+  resetAt: 'resetAt'
+} as const
+
+export type RateLimitScalarFieldEnum = (typeof RateLimitScalarFieldEnum)[keyof typeof RateLimitScalarFieldEnum]
 
 
 export const MembershipScalarFieldEnum = {
   id: 'id',
   tenantId: 'tenantId',
   userId: 'userId',
+  username: 'username',
   status: 'status',
+  invitedById: 'invitedById',
+  invitedAt: 'invitedAt',
   joinedAt: 'joinedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -148,24 +189,12 @@ export const RoleScalarFieldEnum = {
   key: 'key',
   name: 'name',
   description: 'description',
-  scope: 'scope',
   isSystem: 'isSystem',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type RoleScalarFieldEnum = (typeof RoleScalarFieldEnum)[keyof typeof RoleScalarFieldEnum]
-
-
-export const PermissionScalarFieldEnum = {
-  id: 'id',
-  key: 'key',
-  module: 'module',
-  description: 'description',
-  createdAt: 'createdAt'
-} as const
-
-export type PermissionScalarFieldEnum = (typeof PermissionScalarFieldEnum)[keyof typeof PermissionScalarFieldEnum]
 
 
 export const RolePermissionScalarFieldEnum = {
@@ -177,18 +206,109 @@ export const RolePermissionScalarFieldEnum = {
 export type RolePermissionScalarFieldEnum = (typeof RolePermissionScalarFieldEnum)[keyof typeof RolePermissionScalarFieldEnum]
 
 
-export const MembershipRoleAssignmentScalarFieldEnum = {
+export const MembershipRoleScalarFieldEnum = {
   id: 'id',
   tenantId: 'tenantId',
   membershipId: 'membershipId',
   roleId: 'roleId',
-  scope: 'scope',
-  facilityId: 'facilityId',
+  assignedById: 'assignedById',
   assignedAt: 'assignedAt',
   revokedAt: 'revokedAt'
 } as const
 
-export type MembershipRoleAssignmentScalarFieldEnum = (typeof MembershipRoleAssignmentScalarFieldEnum)[keyof typeof MembershipRoleAssignmentScalarFieldEnum]
+export type MembershipRoleScalarFieldEnum = (typeof MembershipRoleScalarFieldEnum)[keyof typeof MembershipRoleScalarFieldEnum]
+
+
+export const StaffMemberScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  firstName: 'firstName',
+  lastName: 'lastName',
+  position: 'position',
+  phone: 'phone',
+  active: 'active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StaffMemberScalarFieldEnum = (typeof StaffMemberScalarFieldEnum)[keyof typeof StaffMemberScalarFieldEnum]
+
+
+export const ExchangeRateScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  validFrom: 'validFrom',
+  lowerRate: 'lowerRate',
+  middleRate: 'middleRate',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type ExchangeRateScalarFieldEnum = (typeof ExchangeRateScalarFieldEnum)[keyof typeof ExchangeRateScalarFieldEnum]
+
+
+export const SessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  tenantId: 'tenantId',
+  tokenHash: 'tokenHash',
+  prevTokenHash: 'prevTokenHash',
+  method: 'method',
+  userAgent: 'userAgent',
+  ipAddress: 'ipAddress',
+  createdAt: 'createdAt',
+  lastUsedAt: 'lastUsedAt',
+  expiresAt: 'expiresAt',
+  absoluteExpiresAt: 'absoluteExpiresAt',
+  revokedAt: 'revokedAt'
+} as const
+
+export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
+
+
+export const AuthLinkScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  tenantId: 'tenantId',
+  purpose: 'purpose',
+  tokenHash: 'tokenHash',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type AuthLinkScalarFieldEnum = (typeof AuthLinkScalarFieldEnum)[keyof typeof AuthLinkScalarFieldEnum]
+
+
+export const SubscriptionScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  planCode: 'planCode',
+  status: 'status',
+  trialEndsAt: 'trialEndsAt',
+  currentPeriodEnd: 'currentPeriodEnd',
+  canceledAt: 'canceledAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SubscriptionScalarFieldEnum = (typeof SubscriptionScalarFieldEnum)[keyof typeof SubscriptionScalarFieldEnum]
+
+
+export const InvoiceScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  number: 'number',
+  amount: 'amount',
+  currencyCode: 'currencyCode',
+  issuedAt: 'issuedAt',
+  dueAt: 'dueAt',
+  paidAt: 'paidAt',
+  createdAt: 'createdAt'
+} as const
+
+export type InvoiceScalarFieldEnum = (typeof InvoiceScalarFieldEnum)[keyof typeof InvoiceScalarFieldEnum]
 
 
 export const SortOrder = {
