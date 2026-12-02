@@ -8,7 +8,5 @@ export default defineConfig({
         path : "libs/database/prisma/migrations",
     },
 
-    datasource: {
-        url: env("DATABASE_URL"),
-    }
+     datasource: { url: env('MIGRATE_DATABASE_URL') },
 })
