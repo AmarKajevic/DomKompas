@@ -1,3 +1,6 @@
+// Mora biti prvi import: učitava .env (DATABASE_URL) pre ostalih modula
+import 'dotenv/config';
+
 /**
  * This is not a production server yet!
  * This is only a minimal backend to get started.

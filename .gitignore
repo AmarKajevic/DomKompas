@@ -52,3 +52,6 @@ Thumbs.db
 # Next.js
 .next
 out
+
+# Prisma klijent (generiše se: pnpm db:generate / postinstall)
+libs/database/src/generated
