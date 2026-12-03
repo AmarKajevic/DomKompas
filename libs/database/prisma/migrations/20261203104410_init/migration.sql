@@ -1,3 +1,8 @@
+-- Ekstenzije (pre tabela: users.email je CITEXT).
+-- Mora biti u migraciji, ne u docker init.sql: Prisma pravi praznu "shadow" bazu
+-- i u nju pušta samo migracije.
+CREATE EXTENSION IF NOT EXISTS "citext";
+
 -- CreateEnum
 CREATE TYPE "UserStatus" AS ENUM ('ACTIVE', 'SUSPENDED', 'DELETED');
 
@@ -19,7 +24,7 @@ CREATE TYPE "SubscriptionStatus" AS ENUM ('TRIALING', 'ACTIVE', 'PAST_DUE', 'CAN
 -- CreateTable
 CREATE TABLE "users" (
     "id" UUID NOT NULL,
-    "email" VARCHAR(320),
+    "email" CITEXT,
     "password_hash" VARCHAR(255),
     "google_id" VARCHAR(255),
     "first_name" VARCHAR(60) NOT NULL,
@@ -390,13 +395,12 @@ ALTER TABLE "subscriptions" ADD CONSTRAINT "subscriptions_plan_code_fkey" FOREIG
 -- AddForeignKey
 ALTER TABLE "invoices" ADD CONSTRAINT "invoices_tenant_id_fkey" FOREIGN KEY ("tenant_id") REFERENCES "tenants"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
-
 -- ============================================================
 -- Pravila koja Prisma ne izražava (ručno, deo iste migracije)
 -- ============================================================
 
--- E-mail se čuva malim slovima: "Ana@dom.rs" i "ana@dom.rs" su isti nalog.
-ALTER TABLE "users" ADD CONSTRAINT "users_email_lowercase_check" CHECK ("email" = lower("email"));
+-- E-mail je CITEXT: "Ana@dom.rs" i "ana@dom.rs" su isti nalog (unique ne razlikuje velika i mala slova).
+ALTER TABLE "users" ADD CONSTRAINT "users_email_length_check" CHECK (length("email") <= 320);
 
 -- Korisničko ime doma: mala slova, cifre, tačka, crtica i donja crta, 3–30 znakova.
 ALTER TABLE "memberships" ADD CONSTRAINT "memberships_username_format_check"
@@ -422,3 +426,89 @@ ALTER TABLE "plans" ADD CONSTRAINT "plans_limits_check"
      AND ("max_staff_accounts" IS NULL OR "max_staff_accounts" > 0)
      AND ("storage_mb" IS NULL OR "storage_mb" > 0));
 ALTER TABLE "invoices" ADD CONSTRAINT "invoices_amount_check" CHECK ("amount" >= 0 AND "due_at" >= "issued_at");
+
+-- ============================================================
+-- RLS: red doma vidi samo zahtev koji je postavio app.tenant_id
+-- (u transakciji: SELECT set_config('app.tenant_id', '<uuid>', true))
+-- ============================================================
+
+CREATE FUNCTION app_tenant_id() RETURNS uuid
+    LANGUAGE sql STABLE
+    AS $$ SELECT NULLIF(current_setting('app.tenant_id', true), '')::uuid $$;
+
+ALTER TABLE memberships ENABLE ROW LEVEL SECURITY;
+ALTER TABLE memberships FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON memberships
+  USING (tenant_id = app_tenant_id())
+  WITH CHECK (tenant_id = app_tenant_id());
+
+-- roles
+ALTER TABLE roles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE roles FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON roles
+  USING (tenant_id = app_tenant_id())
+  WITH CHECK (tenant_id = app_tenant_id());
+
+-- role_permissions
+ALTER TABLE role_permissions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE role_permissions FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON role_permissions
+  USING (tenant_id = app_tenant_id())
+  WITH CHECK (tenant_id = app_tenant_id());
+
+-- membership_roles
+ALTER TABLE membership_roles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE membership_roles FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON membership_roles
+  USING (tenant_id = app_tenant_id())
+  WITH CHECK (tenant_id = app_tenant_id());
+
+-- staff_members
+ALTER TABLE staff_members ENABLE ROW LEVEL SECURITY;
+ALTER TABLE staff_members FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON staff_members
+  USING (tenant_id = app_tenant_id())
+  WITH CHECK (tenant_id = app_tenant_id());
+
+-- exchange_rates
+ALTER TABLE exchange_rates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE exchange_rates FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON exchange_rates
+  USING (tenant_id = app_tenant_id())
+  WITH CHECK (tenant_id = app_tenant_id());
+
+-- ============================================================
+-- Katalog dozvola (globalan, isti za sve domove; menja se samo novom migracijom)
+-- ============================================================
+
+INSERT INTO permissions (id, key, module, description) VALUES
+  (gen_random_uuid(), 'patients.read',          'patients',        'Pregled korisnika doma'),
+  (gen_random_uuid(), 'patients.write',         'patients',        'Prijem i izmena podataka korisnika'),
+  (gen_random_uuid(), 'patients.discharge',     'patients',        'Otpust korisnika'),
+  (gen_random_uuid(), 'patients.readmit',       'patients',        'Ponovni prijem korisnika'),
+  (gen_random_uuid(), 'patients.purge',         'patients',        'Trajno brisanje korisnika bez dokumentacije'),
+  (gen_random_uuid(), 'dossier.read',           'dossier',         'Pregled socijalnog dosijea'),
+  (gen_random_uuid(), 'dossier.write',          'dossier',         'Izmena socijalnog dosijea i beleški'),
+  (gen_random_uuid(), 'dossier.forms',          'dossier',         'Popunjavanje i štampa obrazaca'),
+  (gen_random_uuid(), 'care.entry',             'care',            'Unos nege, lekova i materijala'),
+  (gen_random_uuid(), 'care.entry.care-only',   'care',            'Samo unos usluga nege'),
+  (gen_random_uuid(), 'care.approve',           'care',            'Odobravanje unosa za naplatu'),
+  (gen_random_uuid(), 'inventory.read',         'inventory',       'Pregled zaliha'),
+  (gen_random_uuid(), 'inventory.manage',       'inventory',       'Upravljanje zalihama doma'),
+  (gen_random_uuid(), 'inventory.family-stock', 'inventory',       'Porodične zalihe korisnika'),
+  (gen_random_uuid(), 'billing.read',           'billing',         'Pregled specifikacija'),
+  (gen_random_uuid(), 'billing.manage',         'billing',         'Specifikacije i obračun'),
+  (gen_random_uuid(), 'billing.schedule.read',  'billing',         'Pregled rasporeda perioda'),
+  (gen_random_uuid(), 'reports.medical.read',   'reports.medical', 'Čitanje lekarskih izveštaja'),
+  (gen_random_uuid(), 'reports.medical.write',  'reports.medical', 'Pisanje lekarskih izveštaja'),
+  (gen_random_uuid(), 'reports.physio.read',    'reports.physio',  'Čitanje izveštaja fizioterapeuta'),
+  (gen_random_uuid(), 'reports.physio.write',   'reports.physio',  'Unos fizikalne terapije i izveštaja'),
+  (gen_random_uuid(), 'calendar.write',         'calendar',        'Unos sopstvenih događaja'),
+  (gen_random_uuid(), 'calendar.manage-all',    'calendar',        'Izmena svih događaja'),
+  (gen_random_uuid(), 'calendar.titles',        'calendar',        'Nazivi događaja'),
+  (gen_random_uuid(), 'catalog.manage',         'catalog',         'Cenovnici i šabloni'),
+  (gen_random_uuid(), 'activity.read-all',      'activity',        'Aktivnosti celog osoblja'),
+  (gen_random_uuid(), 'activity.read-medical',  'activity',        'Aktivnosti medicinskog osoblja'),
+  (gen_random_uuid(), 'staff.manage',           'staff',           'Osoblje, pozivnice i uloge'),
+  (gen_random_uuid(), 'settings.manage',        'settings',        'Podešavanja doma'),
+  (gen_random_uuid(), 'subscription.manage',    'subscription',    'Pretplata i plaćanje');
