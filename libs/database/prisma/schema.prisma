@@ -57,7 +57,7 @@ enum SubscriptionStatus {
 /// korisničkim imenom doma (`memberships.username`) — zato e-mail nije obavezan.
 model User {
   id              String     @id @default(uuid()) @db.Uuid
-  email           String?    @unique @db.Citext 
+  email           String?    @unique @db.Citext
   passwordHash    String?    @map("password_hash") @db.VarChar(255)
   googleId        String?    @unique @map("google_id") @db.VarChar(255)
   firstName       String     @map("first_name") @db.VarChar(60)
@@ -176,7 +176,7 @@ model RateLimit {
 /// Osoba u domu. Ista osoba u dva doma = dva članstva, jedan nalog.
 model Membership {
   id          String           @id @default(uuid()) @db.Uuid
-  tenantId    String           @map("tenant_id") @db.Uuid
+  tenantId    String           @default(dbgenerated("app_tenant_id()")) @map("tenant_id") @db.Uuid
   userId      String           @map("user_id") @db.Uuid
   /// Prijava bez e-maila (npr. "sanja.p"), jedinstveno u domu
   username    String?          @db.VarChar(30)
@@ -205,7 +205,7 @@ model Membership {
 /// doctor, physiotherapist, social-worker): dom joj menja dozvole, ali je ne briše.
 model Role {
   id          String   @id @default(uuid()) @db.Uuid
-  tenantId    String   @map("tenant_id") @db.Uuid
+  tenantId    String   @default(dbgenerated("app_tenant_id()")) @map("tenant_id") @db.Uuid
   key         String   @db.VarChar(80)
   name        String   @db.VarChar(100)
   description String?  @db.VarChar(255)
@@ -224,7 +224,7 @@ model Role {
 }
 
 model RolePermission {
-  tenantId     String @map("tenant_id") @db.Uuid
+  tenantId     String @default(dbgenerated("app_tenant_id()")) @map("tenant_id") @db.Uuid
   roleId       String @map("role_id") @db.Uuid
   permissionId String @map("permission_id") @db.Uuid
 
@@ -240,7 +240,7 @@ model RolePermission {
 /// Najviše jedna aktivna dodela iste uloge (parcijalni indeks u migraciji).
 model MembershipRole {
   id           String    @id @default(uuid()) @db.Uuid
-  tenantId     String    @map("tenant_id") @db.Uuid
+  tenantId     String    @default(dbgenerated("app_tenant_id()")) @map("tenant_id") @db.Uuid
   membershipId String    @map("membership_id") @db.Uuid
   roleId       String    @map("role_id") @db.Uuid
   assignedById String?   @map("assigned_by_id") @db.Uuid
@@ -260,7 +260,7 @@ model MembershipRole {
 /// Osoblje bez prijave (kuhinja, higijena, domaćin): vodi se u evidenciji doma, bez naloga.
 model StaffMember {
   id        String   @id @default(uuid()) @db.Uuid
-  tenantId  String   @map("tenant_id") @db.Uuid
+  tenantId  String   @default(dbgenerated("app_tenant_id()")) @map("tenant_id") @db.Uuid
   firstName String   @map("first_name") @db.VarChar(60)
   lastName  String   @map("last_name") @db.VarChar(60)
   position  String   @db.VarChar(80)
@@ -279,7 +279,7 @@ model StaffMember {
 /// Niži i srednji kurs evra (obračun specifikacije), sa istorijom: važi od `validFrom`.
 model ExchangeRate {
   id          String   @id @default(uuid()) @db.Uuid
-  tenantId    String   @map("tenant_id") @db.Uuid
+  tenantId    String   @default(dbgenerated("app_tenant_id()")) @map("tenant_id") @db.Uuid
   validFrom   DateTime @map("valid_from") @db.Date
   lowerRate   Decimal  @map("lower_rate") @db.Decimal(12, 4)
   middleRate  Decimal  @map("middle_rate") @db.Decimal(12, 4)
