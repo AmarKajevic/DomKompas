@@ -1,7 +1,8 @@
 import { Controller, Get, UseGuards } from "@nestjs/common";
-import { DevTenantGuard } from "./dev-tenant.guard";
-import { TenantPrisma } from "./tenant-prisma.service";
+import { DevTenantGuard } from "../core/tenant/dev-tenant.guard";
+import { TenantPrisma } from "../core/tenant/tenant-prisma.service";
 
+//privremeno
 @Controller('dev')
 @UseGuards(DevTenantGuard)
 export class DevController {
