@@ -20,6 +20,9 @@
     "paths": {
       "@dom-kompas/database": [
         "./libs/database/src/index.ts"
+      ],
+      "@dom-kompas/contracts": [
+        "./libs/contracts/src/index.ts"
       ]
     }
   },
