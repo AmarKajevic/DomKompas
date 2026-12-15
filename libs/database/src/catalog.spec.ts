@@ -1,0 +1,31 @@
+import { PERMISSIONS } from '@dom-kompas/contracts';
+import { PrismaClient, PrismaPg } from './index';
+import { SYSTEM_ROLES } from './system-roles';
+
+describe('katalog dozvola', () => {
+  // permissions nema RLS, pa app_user (DATABASE_URL) sme da čita
+  const connectionString = process.env['DATABASE_URL'];
+  if (!connectionString) throw new Error('DATABASE_URL nije podešen (.env)');
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+  afterAll(() => prisma.$disconnect());
+
+  it('kod i baza imaju isti spisak dozvola', async () => {
+    const rows = await prisma.permission.findMany({ select: { key: true } });
+    expect(rows.map((r) => r.key).sort()).toEqual([...PERMISSIONS].sort());
+  });
+});
+
+describe('sistemske uloge', () => {
+  it('owner ima sve dozvole', () => {
+    expect([...SYSTEM_ROLES.owner.permissions].sort()).toEqual([...PERMISSIONS].sort());
+  });
+
+  it('negovateljica ima samo unos nege', () => {
+    expect(SYSTEM_ROLES.caregiver.permissions).toEqual(['care.entry.care-only']);
+  });
+
+  // TVOJ ZADATAK:
+  // 1. nijedna uloga nema istu dozvolu dvaput (hint: new Set(niz).size === niz.length)
+  // 2. sestra NEMA patients.purge ni staff.manage
+  // 3. doktor NEMA care.approve
+});
