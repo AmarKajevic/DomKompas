@@ -16,7 +16,7 @@ export function forTenant(prisma: PrismaClient, tenantId: string) {
     })
 }
 
-export function inTenantx<T>(prisma: PrismaClient, tenantId: string, fn: (tx: Prisma.TransactionClient) => Promise<T>) : Promise<T> {
+export function inTenantTx<T>(prisma: PrismaClient, tenantId: string, fn: (tx: Prisma.TransactionClient) => Promise<T>) : Promise<T> {
     return prisma.$transaction(async (tx) => {
         await tx.$executeRaw `SELECT set_config('app.tenant_id', ${tenantId}, true)`
         return fn(tx)
