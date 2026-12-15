@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { ClsService } from "nestjs-cls";
 import { PrismaService } from "../../app/prisma/prisma.service";
-import { forTenant, inTenantx, type Prisma } from "@dom-kompas/database";
+import { forTenant, inTenantTx, type Prisma } from "@dom-kompas/database";
 
 export const TENANT_KEY = 'tenantId';
 
@@ -24,6 +24,6 @@ export class TenantPrisma {
     }
 
     tx<T>(fn : (tx: Prisma.TransactionClient) => Promise<T>) {
-        return inTenantx(this.prisma, this.tenantId(), fn);
+        return inTenantTx(this.prisma, this.tenantId(), fn);
     }
 }

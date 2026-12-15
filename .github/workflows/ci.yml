@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    # Pravi Postgres 17, isti kao lokalno u Dockeru
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: domkompas
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: domkompas
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U domkompas -d domkompas"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Iste dve adrese kao u .env: migracije kao app_owner, testovi kao app_user
+    env:
+      MIGRATE_DATABASE_URL: postgresql://app_owner:owner_dev@localhost:5432/domkompas?schema=public
+      DATABASE_URL: postgresql://app_user:user_dev@localhost:5432/domkompas?schema=public
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Nx affected mora da vidi istoriju da bi znao šta se promenilo
+
+      - uses: pnpm/action-setup@v4 # verziju čita iz "packageManager" u package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Isti init.sql kao lokalno: pravi app_owner i app_user
+      - name: Uloge u bazi
+        run: psql "postgresql://domkompas:ci_password@localhost:5432/domkompas" -v ON_ERROR_STOP=1 -f docker/postgres/init.sql
+
+      - run: pnpm prisma migrate deploy
+
+      - uses: nrwl/nx-set-shas@v4 # kaže Nx-u sa čim da poredi (main)
+
+      - run: pnpm nx affected -t lint test build
