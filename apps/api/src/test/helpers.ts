@@ -1,0 +1,45 @@
+import { Test } from '@nestjs/testing';
+import { randomUUID } from 'node:crypto';
+import { hash } from '@node-rs/argon2';
+import request from 'supertest';
+import { inTenantTx, provisionTenant } from '@dom-kompas/database';
+import { AppModule } from '../app/app.module';
+import { configureApp } from '../app/configure-app';
+import { PrismaService } from '../app/prisma/prisma.service';
+
+export const TEST_PASSWORD = 'tacna-lozinka-123';
+
+/** Cela aplikacija sa pravom bazom, bez servera na portu. */
+export async function createTestApp() {
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+  const app = configureApp(moduleRef.createNestApplication());
+  await app.init();
+  return { app, prisma: app.get(PrismaService) };
+}
+
+/** Nov dom sa aktivnim vlasnikom koji ima lozinku. Svaki poziv: nova imena. */
+export async function createTenantWithOwner(prisma: PrismaService) {
+  const s = randomUUID().slice(0, 8);
+  const slug = `t-${s}`;
+  const email = `vlasnik-${s}@test.rs`;
+
+  const t = await provisionTenant(prisma, {
+    name: `Test ${s}`,
+    slug,
+    owner: { email, firstName: 'Test', lastName: 'Vlasnik' },
+  });
+  await prisma.user.update({ where: { id: t.ownerUserId }, data: { passwordHash: await hash(TEST_PASSWORD) } });
+  await inTenantTx(prisma, t.tenantId, (tx) =>
+    tx.membership.update({ where: { id: t.ownerMembershipId }, data: { status: 'ACTIVE' } }),
+  );
+
+  return { ...t, slug, email };
+}
+
+/** Iz Set-Cookie zaglavlja izvuci "dk_refresh=..." (bez atributa), za slanje nazad. */
+export function refreshCookieFrom(res: request.Response): string {
+  const raw = res.headers['set-cookie'] as unknown as string[] | undefined;
+  const cookie = raw?.find((c) => c.startsWith('dk_refresh='));
+  if (!cookie) throw new Error('Odgovor nema dk_refresh kolačić');
+  return cookie.split(';')[0];
+}

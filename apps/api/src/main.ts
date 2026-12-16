@@ -9,11 +9,12 @@ import 'dotenv/config';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
+import { configureApp } from './app/configure-app';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const globalPrefix = 'api';
-  app.setGlobalPrefix(globalPrefix);
+  configureApp(app);
   const port = process.env.PORT ?? 4000;
   await app.listen(port);
   // Set when Nx waits for this server to be ready
