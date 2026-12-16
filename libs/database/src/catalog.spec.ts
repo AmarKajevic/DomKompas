@@ -24,8 +24,20 @@ describe('sistemske uloge', () => {
     expect(SYSTEM_ROLES.caregiver.permissions).toEqual(['care.entry.care-only']);
   });
 
-  // TVOJ ZADATAK:
-  // 1. nijedna uloga nema istu dozvolu dvaput (hint: new Set(niz).size === niz.length)
-  // 2. sestra NEMA patients.purge ni staff.manage
-  // 3. doktor NEMA care.approve
+  // it.each: svaka uloga je poseban test, pa se u ispisu vidi KOJA uloga ima duplikat
+  it.each(Object.entries(SYSTEM_ROLES))('%s nema istu dozvolu dvaput', (_key, role) => {
+    // Proširujemo tip: unija tuple-ova raznih uloga ne dozvoljava indexOf
+    const list: readonly string[] = role.permissions;
+    const duplicates = list.filter((p, i) => list.indexOf(p) !== i);
+    expect(duplicates).toEqual([]);
+  });
+
+  it('sestra nema trajno brisanje korisnika ni upravljanje osobljem', () => {
+    expect(SYSTEM_ROLES.nurse.permissions).not.toContain('patients.purge');
+    expect(SYSTEM_ROLES.nurse.permissions).not.toContain('staff.manage');
+  });
+
+  it('doktor ne odobrava unose za naplatu', () => {
+    expect(SYSTEM_ROLES.doctor.permissions).not.toContain('care.approve');
+  });
 });
