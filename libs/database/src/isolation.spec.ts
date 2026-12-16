@@ -98,6 +98,16 @@ describe('izolacija domova (RLS)', () => {
     // Ako ovo padne: napravio si tabelu doma bez RLS-a. Dodaj ENABLE + FORCE + POLICY u migraciju.
     expect(missing).toEqual([]);
   });
+
+  it('zapisnik se ne može menjati ni brisati', async () => {
+    await expect(
+      inTenantTx(prisma, tenantA, (tx) => tx.auditLog.deleteMany({})),
+    ).rejects.toThrow(/permission denied/i);
+
+    await expect(
+      inTenantTx(prisma, tenantA, (tx) => tx.auditLog.updateMany({ data: { action: 'x' } })),
+    ).rejects.toThrow(/permission denied/i);
+  });
 });
 
 // Uloga bez tenant_id u INSERT-u: dom upisuje DEFAULT app_tenant_id() iz konteksta transakcije

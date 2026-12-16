@@ -286,12 +286,12 @@ export type StaffMemberCreateInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  tenant: Prisma.TenantCreateNestedOneWithoutStaffMembersInput
+  tenant?: Prisma.TenantCreateNestedOneWithoutStaffMembersInput
 }
 
 export type StaffMemberUncheckedCreateInput = {
   id?: string
-  tenantId: string
+  tenantId?: string
   firstName: string
   lastName: string
   position: string
@@ -327,7 +327,7 @@ export type StaffMemberUncheckedUpdateInput = {
 
 export type StaffMemberCreateManyInput = {
   id?: string
-  tenantId: string
+  tenantId?: string
   firstName: string
   lastName: string
   position: string

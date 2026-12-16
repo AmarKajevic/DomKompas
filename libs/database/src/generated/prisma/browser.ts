@@ -78,8 +78,7 @@ export type StaffMember = Prisma.StaffMemberModel
 export type ExchangeRate = Prisma.ExchangeRateModel
 /**
  * Model Session
- * Sesija u jednom domu. Refresh token je nasumičan; u bazi je samo njegov heš (i prethodni,
- * za otkrivanje krađe pri rotaciji). Promena doma = nova sesija.
+ * Jedna sesija = jedan uređaj u jednom domu. U bazi je samo SHA-256 heš refresh tokena.
  */
 export type Session = Prisma.SessionModel
 /**
@@ -97,3 +96,9 @@ export type Subscription = Prisma.SubscriptionModel
  * Faktura doma (kad se naplata vodi predračunom i uplatom na račun).
  */
 export type Invoice = Prisma.InvoiceModel
+/**
+ * Model AuditLog
+ * Zapisnik radnji osoblja ("Aktivnosti"). Samo dopisivanje: app_user nema UPDATE ni DELETE.
+ * Čuva KOJA polja su menjana, ne i vrednosti (zdravstveni podaci ne idu u zapisnik).
+ */
+export type AuditLog = Prisma.AuditLogModel

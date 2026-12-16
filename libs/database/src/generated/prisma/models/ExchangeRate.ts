@@ -300,12 +300,12 @@ export type ExchangeRateCreateInput = {
   middleRate: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdById?: string | null
   createdAt?: Date | string
-  tenant: Prisma.TenantCreateNestedOneWithoutExchangeRatesInput
+  tenant?: Prisma.TenantCreateNestedOneWithoutExchangeRatesInput
 }
 
 export type ExchangeRateUncheckedCreateInput = {
   id?: string
-  tenantId: string
+  tenantId?: string
   validFrom: Date | string
   lowerRate: runtime.Decimal | runtime.DecimalJsLike | number | string
   middleRate: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -335,7 +335,7 @@ export type ExchangeRateUncheckedUpdateInput = {
 
 export type ExchangeRateCreateManyInput = {
   id?: string
-  tenantId: string
+  tenantId?: string
   validFrom: Date | string
   lowerRate: runtime.Decimal | runtime.DecimalJsLike | number | string
   middleRate: runtime.Decimal | runtime.DecimalJsLike | number | string

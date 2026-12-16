@@ -65,7 +65,8 @@ export const ModelName = {
   Session: 'Session',
   AuthLink: 'AuthLink',
   Subscription: 'Subscription',
-  Invoice: 'Invoice'
+  Invoice: 'Invoice',
+  AuditLog: 'AuditLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -251,8 +252,9 @@ export const SessionScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   tenantId: 'tenantId',
+  membershipId: 'membershipId',
   tokenHash: 'tokenHash',
-  prevTokenHash: 'prevTokenHash',
+  replacedById: 'replacedById',
   method: 'method',
   userAgent: 'userAgent',
   ipAddress: 'ipAddress',
@@ -309,6 +311,25 @@ export const InvoiceScalarFieldEnum = {
 } as const
 
 export type InvoiceScalarFieldEnum = (typeof InvoiceScalarFieldEnum)[keyof typeof InvoiceScalarFieldEnum]
+
+
+export const AuditLogScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  actorUserId: 'actorUserId',
+  actorName: 'actorName',
+  action: 'action',
+  area: 'area',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  entityLabel: 'entityLabel',
+  subjectName: 'subjectName',
+  changedFields: 'changedFields',
+  ipAddress: 'ipAddress',
+  createdAt: 'createdAt'
+} as const
+
+export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
 
 
 export const SortOrder = {

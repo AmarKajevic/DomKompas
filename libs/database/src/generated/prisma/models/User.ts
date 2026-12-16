@@ -253,6 +253,7 @@ export type UserWhereInput = {
   sessions?: Prisma.SessionListRelationFilter
   authLinks?: Prisma.AuthLinkListRelationFilter
   createdAuthLinks?: Prisma.AuthLinkListRelationFilter
+  auditLogs?: Prisma.AuditLogListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -275,6 +276,7 @@ export type UserOrderByWithRelationInput = {
   sessions?: Prisma.SessionOrderByRelationAggregateInput
   authLinks?: Prisma.AuthLinkOrderByRelationAggregateInput
   createdAuthLinks?: Prisma.AuthLinkOrderByRelationAggregateInput
+  auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -300,6 +302,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   sessions?: Prisma.SessionListRelationFilter
   authLinks?: Prisma.AuthLinkListRelationFilter
   createdAuthLinks?: Prisma.AuthLinkListRelationFilter
+  auditLogs?: Prisma.AuditLogListRelationFilter
 }, "id" | "email" | "googleId">
 
 export type UserOrderByWithAggregationInput = {
@@ -360,6 +363,7 @@ export type UserCreateInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   authLinks?: Prisma.AuthLinkCreateNestedManyWithoutUserInput
   createdAuthLinks?: Prisma.AuthLinkCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -382,6 +386,7 @@ export type UserUncheckedCreateInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   authLinks?: Prisma.AuthLinkUncheckedCreateNestedManyWithoutUserInput
   createdAuthLinks?: Prisma.AuthLinkUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserUpdateInput = {
@@ -404,6 +409,7 @@ export type UserUpdateInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   authLinks?: Prisma.AuthLinkUpdateManyWithoutUserNestedInput
   createdAuthLinks?: Prisma.AuthLinkUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -426,6 +432,7 @@ export type UserUncheckedUpdateInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   authLinks?: Prisma.AuthLinkUncheckedUpdateManyWithoutUserNestedInput
   createdAuthLinks?: Prisma.AuthLinkUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -648,6 +655,22 @@ export type UserUpdateOneWithoutCreatedAuthLinksNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCreatedAuthLinksInput, Prisma.UserUpdateWithoutCreatedAuthLinksInput>, Prisma.UserUncheckedUpdateWithoutCreatedAuthLinksInput>
 }
 
+export type UserCreateNestedOneWithoutAuditLogsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAuditLogsInput, Prisma.UserUncheckedCreateWithoutAuditLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuditLogsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutAuditLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAuditLogsInput, Prisma.UserUncheckedCreateWithoutAuditLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAuditLogsInput
+  upsert?: Prisma.UserUpsertWithoutAuditLogsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.UserUpdateWithoutAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
+}
+
 export type UserCreateWithoutMembershipsInput = {
   id?: string
   email?: string | null
@@ -667,6 +690,7 @@ export type UserCreateWithoutMembershipsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   authLinks?: Prisma.AuthLinkCreateNestedManyWithoutUserInput
   createdAuthLinks?: Prisma.AuthLinkCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -688,6 +712,7 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   authLinks?: Prisma.AuthLinkUncheckedCreateNestedManyWithoutUserInput
   createdAuthLinks?: Prisma.AuthLinkUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -714,6 +739,7 @@ export type UserCreateWithoutInvitedMembershipsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   authLinks?: Prisma.AuthLinkCreateNestedManyWithoutUserInput
   createdAuthLinks?: Prisma.AuthLinkCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutInvitedMembershipsInput = {
@@ -735,6 +761,7 @@ export type UserUncheckedCreateWithoutInvitedMembershipsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   authLinks?: Prisma.AuthLinkUncheckedCreateNestedManyWithoutUserInput
   createdAuthLinks?: Prisma.AuthLinkUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutInvitedMembershipsInput = {
@@ -772,6 +799,7 @@ export type UserUpdateWithoutMembershipsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   authLinks?: Prisma.AuthLinkUpdateManyWithoutUserNestedInput
   createdAuthLinks?: Prisma.AuthLinkUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -793,6 +821,7 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   authLinks?: Prisma.AuthLinkUncheckedUpdateManyWithoutUserNestedInput
   createdAuthLinks?: Prisma.AuthLinkUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserUpsertWithoutInvitedMembershipsInput = {
@@ -825,6 +854,7 @@ export type UserUpdateWithoutInvitedMembershipsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   authLinks?: Prisma.AuthLinkUpdateManyWithoutUserNestedInput
   createdAuthLinks?: Prisma.AuthLinkUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInvitedMembershipsInput = {
@@ -846,6 +876,7 @@ export type UserUncheckedUpdateWithoutInvitedMembershipsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   authLinks?: Prisma.AuthLinkUncheckedUpdateManyWithoutUserNestedInput
   createdAuthLinks?: Prisma.AuthLinkUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateWithoutAssignedRolesInput = {
@@ -867,6 +898,7 @@ export type UserCreateWithoutAssignedRolesInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   authLinks?: Prisma.AuthLinkCreateNestedManyWithoutUserInput
   createdAuthLinks?: Prisma.AuthLinkCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutAssignedRolesInput = {
@@ -888,6 +920,7 @@ export type UserUncheckedCreateWithoutAssignedRolesInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   authLinks?: Prisma.AuthLinkUncheckedCreateNestedManyWithoutUserInput
   createdAuthLinks?: Prisma.AuthLinkUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutAssignedRolesInput = {
@@ -925,6 +958,7 @@ export type UserUpdateWithoutAssignedRolesInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   authLinks?: Prisma.AuthLinkUpdateManyWithoutUserNestedInput
   createdAuthLinks?: Prisma.AuthLinkUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedRolesInput = {
@@ -946,6 +980,7 @@ export type UserUncheckedUpdateWithoutAssignedRolesInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   authLinks?: Prisma.AuthLinkUncheckedUpdateManyWithoutUserNestedInput
   createdAuthLinks?: Prisma.AuthLinkUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -967,6 +1002,7 @@ export type UserCreateWithoutSessionsInput = {
   assignedRoles?: Prisma.MembershipRoleCreateNestedManyWithoutAssignedByInput
   authLinks?: Prisma.AuthLinkCreateNestedManyWithoutUserInput
   createdAuthLinks?: Prisma.AuthLinkCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -988,6 +1024,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   assignedRoles?: Prisma.MembershipRoleUncheckedCreateNestedManyWithoutAssignedByInput
   authLinks?: Prisma.AuthLinkUncheckedCreateNestedManyWithoutUserInput
   createdAuthLinks?: Prisma.AuthLinkUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -1025,6 +1062,7 @@ export type UserUpdateWithoutSessionsInput = {
   assignedRoles?: Prisma.MembershipRoleUpdateManyWithoutAssignedByNestedInput
   authLinks?: Prisma.AuthLinkUpdateManyWithoutUserNestedInput
   createdAuthLinks?: Prisma.AuthLinkUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -1046,6 +1084,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   assignedRoles?: Prisma.MembershipRoleUncheckedUpdateManyWithoutAssignedByNestedInput
   authLinks?: Prisma.AuthLinkUncheckedUpdateManyWithoutUserNestedInput
   createdAuthLinks?: Prisma.AuthLinkUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserCreateWithoutAuthLinksInput = {
@@ -1067,6 +1106,7 @@ export type UserCreateWithoutAuthLinksInput = {
   assignedRoles?: Prisma.MembershipRoleCreateNestedManyWithoutAssignedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   createdAuthLinks?: Prisma.AuthLinkCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutAuthLinksInput = {
@@ -1088,6 +1128,7 @@ export type UserUncheckedCreateWithoutAuthLinksInput = {
   assignedRoles?: Prisma.MembershipRoleUncheckedCreateNestedManyWithoutAssignedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   createdAuthLinks?: Prisma.AuthLinkUncheckedCreateNestedManyWithoutCreatedByInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutAuthLinksInput = {
@@ -1114,6 +1155,7 @@ export type UserCreateWithoutCreatedAuthLinksInput = {
   assignedRoles?: Prisma.MembershipRoleCreateNestedManyWithoutAssignedByInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   authLinks?: Prisma.AuthLinkCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorInput
 }
 
 export type UserUncheckedCreateWithoutCreatedAuthLinksInput = {
@@ -1135,6 +1177,7 @@ export type UserUncheckedCreateWithoutCreatedAuthLinksInput = {
   assignedRoles?: Prisma.MembershipRoleUncheckedCreateNestedManyWithoutAssignedByInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   authLinks?: Prisma.AuthLinkUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
 }
 
 export type UserCreateOrConnectWithoutCreatedAuthLinksInput = {
@@ -1172,6 +1215,7 @@ export type UserUpdateWithoutAuthLinksInput = {
   assignedRoles?: Prisma.MembershipRoleUpdateManyWithoutAssignedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   createdAuthLinks?: Prisma.AuthLinkUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuthLinksInput = {
@@ -1193,6 +1237,7 @@ export type UserUncheckedUpdateWithoutAuthLinksInput = {
   assignedRoles?: Prisma.MembershipRoleUncheckedUpdateManyWithoutAssignedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   createdAuthLinks?: Prisma.AuthLinkUncheckedUpdateManyWithoutCreatedByNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
 }
 
 export type UserUpsertWithoutCreatedAuthLinksInput = {
@@ -1225,6 +1270,7 @@ export type UserUpdateWithoutCreatedAuthLinksInput = {
   assignedRoles?: Prisma.MembershipRoleUpdateManyWithoutAssignedByNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   authLinks?: Prisma.AuthLinkUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedAuthLinksInput = {
@@ -1246,6 +1292,111 @@ export type UserUncheckedUpdateWithoutCreatedAuthLinksInput = {
   assignedRoles?: Prisma.MembershipRoleUncheckedUpdateManyWithoutAssignedByNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   authLinks?: Prisma.AuthLinkUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+}
+
+export type UserCreateWithoutAuditLogsInput = {
+  id?: string
+  email?: string | null
+  passwordHash?: string | null
+  googleId?: string | null
+  firstName: string
+  lastName: string
+  phone?: string | null
+  status?: $Enums.UserStatus
+  isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.MembershipCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.MembershipCreateNestedManyWithoutInvitedByInput
+  assignedRoles?: Prisma.MembershipRoleCreateNestedManyWithoutAssignedByInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  authLinks?: Prisma.AuthLinkCreateNestedManyWithoutUserInput
+  createdAuthLinks?: Prisma.AuthLinkCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutAuditLogsInput = {
+  id?: string
+  email?: string | null
+  passwordHash?: string | null
+  googleId?: string | null
+  firstName: string
+  lastName: string
+  phone?: string | null
+  status?: $Enums.UserStatus
+  isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutUserInput
+  invitedMemberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutInvitedByInput
+  assignedRoles?: Prisma.MembershipRoleUncheckedCreateNestedManyWithoutAssignedByInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  authLinks?: Prisma.AuthLinkUncheckedCreateNestedManyWithoutUserInput
+  createdAuthLinks?: Prisma.AuthLinkUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutAuditLogsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAuditLogsInput, Prisma.UserUncheckedCreateWithoutAuditLogsInput>
+}
+
+export type UserUpsertWithoutAuditLogsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAuditLogsInput, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAuditLogsInput, Prisma.UserUncheckedCreateWithoutAuditLogsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAuditLogsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAuditLogsInput, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
+}
+
+export type UserUpdateWithoutAuditLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.MembershipUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.MembershipUpdateManyWithoutInvitedByNestedInput
+  assignedRoles?: Prisma.MembershipRoleUpdateManyWithoutAssignedByNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  authLinks?: Prisma.AuthLinkUpdateManyWithoutUserNestedInput
+  createdAuthLinks?: Prisma.AuthLinkUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAuditLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutUserNestedInput
+  invitedMemberships?: Prisma.MembershipUncheckedUpdateManyWithoutInvitedByNestedInput
+  assignedRoles?: Prisma.MembershipRoleUncheckedUpdateManyWithoutAssignedByNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  authLinks?: Prisma.AuthLinkUncheckedUpdateManyWithoutUserNestedInput
+  createdAuthLinks?: Prisma.AuthLinkUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 
@@ -1260,6 +1411,7 @@ export type UserCountOutputType = {
   sessions: number
   authLinks: number
   createdAuthLinks: number
+  auditLogs: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1269,6 +1421,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   sessions?: boolean | UserCountOutputTypeCountSessionsArgs
   authLinks?: boolean | UserCountOutputTypeCountAuthLinksArgs
   createdAuthLinks?: boolean | UserCountOutputTypeCountCreatedAuthLinksArgs
+  auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
 }
 
 /**
@@ -1323,6 +1476,13 @@ export type UserCountOutputTypeCountCreatedAuthLinksArgs<ExtArgs extends runtime
   where?: Prisma.AuthLinkWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AuditLogWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1344,6 +1504,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   authLinks?: boolean | Prisma.User$authLinksArgs<ExtArgs>
   createdAuthLinks?: boolean | Prisma.User$createdAuthLinksArgs<ExtArgs>
+  auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1403,6 +1564,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   authLinks?: boolean | Prisma.User$authLinksArgs<ExtArgs>
   createdAuthLinks?: boolean | Prisma.User$createdAuthLinksArgs<ExtArgs>
+  auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1417,6 +1579,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     sessions: Prisma.$SessionPayload<ExtArgs>[]
     authLinks: Prisma.$AuthLinkPayload<ExtArgs>[]
     createdAuthLinks: Prisma.$AuthLinkPayload<ExtArgs>[]
+    auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1835,6 +1998,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   authLinks<T extends Prisma.User$authLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$authLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   createdAuthLinks<T extends Prisma.User$createdAuthLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdAuthLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuthLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2411,6 +2575,30 @@ export type User$createdAuthLinksArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.AuthLinkScalarFieldEnum | Prisma.AuthLinkScalarFieldEnum[]
+}
+
+/**
+ * User.auditLogs
+ */
+export type User$auditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AuditLog
+   */
+  select?: Prisma.AuditLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AuditLog
+   */
+  omit?: Prisma.AuditLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AuditLogInclude<ExtArgs> | null
+  where?: Prisma.AuditLogWhereInput
+  orderBy?: Prisma.AuditLogOrderByWithRelationInput | Prisma.AuditLogOrderByWithRelationInput[]
+  cursor?: Prisma.AuditLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AuditLogScalarFieldEnum | Prisma.AuditLogScalarFieldEnum[]
 }
 
 /**

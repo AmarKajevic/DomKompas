@@ -214,7 +214,7 @@ export type RolePermissionCreateInput = {
 }
 
 export type RolePermissionUncheckedCreateInput = {
-  tenantId: string
+  tenantId?: string
   roleId: string
   permissionId: string
 }
@@ -231,7 +231,7 @@ export type RolePermissionUncheckedUpdateInput = {
 }
 
 export type RolePermissionCreateManyInput = {
-  tenantId: string
+  tenantId?: string
   roleId: string
   permissionId: string
 }
@@ -369,7 +369,7 @@ export type RolePermissionCreateWithoutPermissionInput = {
 }
 
 export type RolePermissionUncheckedCreateWithoutPermissionInput = {
-  tenantId: string
+  tenantId?: string
   roleId: string
 }
 
@@ -443,7 +443,7 @@ export type RolePermissionUpdateManyWithWhereWithoutRoleInput = {
 }
 
 export type RolePermissionCreateManyPermissionInput = {
-  tenantId: string
+  tenantId?: string
   roleId: string
 }
 
