@@ -3,6 +3,7 @@ import { JwtModule } from "@nestjs/jwt";
 import { AuthController } from "./auth.controller";
 import { AuthService } from "./auth.service";
 import { RateLimitService } from "../core/rate-limit/rate-limit.service";
+import { SessionsService } from "./session.service";
 
 @Module({
     imports: [
@@ -15,7 +16,7 @@ import { RateLimitService } from "../core/rate-limit/rate-limit.service";
         })
     ],
     controllers: [AuthController],
-    providers: [AuthService, RateLimitService]
+    providers: [AuthService, RateLimitService, SessionsService]
 
 })
 
