@@ -266,7 +266,7 @@ export type MembershipRoleCreateInput = {
   id?: string
   assignedAt?: Date | string
   revokedAt?: Date | string | null
-  tenant: Prisma.TenantCreateNestedOneWithoutMembershipRolesInput
+  tenant?: Prisma.TenantCreateNestedOneWithoutMembershipRolesInput
   membership: Prisma.MembershipCreateNestedOneWithoutRolesInput
   role: Prisma.RoleCreateNestedOneWithoutAssignmentsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedRolesInput
@@ -274,7 +274,7 @@ export type MembershipRoleCreateInput = {
 
 export type MembershipRoleUncheckedCreateInput = {
   id?: string
-  tenantId: string
+  tenantId?: string
   membershipId: string
   roleId: string
   assignedById?: string | null
@@ -304,7 +304,7 @@ export type MembershipRoleUncheckedUpdateInput = {
 
 export type MembershipRoleCreateManyInput = {
   id?: string
-  tenantId: string
+  tenantId?: string
   membershipId: string
   roleId: string
   assignedById?: string | null
@@ -540,14 +540,14 @@ export type MembershipRoleCreateWithoutAssignedByInput = {
   id?: string
   assignedAt?: Date | string
   revokedAt?: Date | string | null
-  tenant: Prisma.TenantCreateNestedOneWithoutMembershipRolesInput
+  tenant?: Prisma.TenantCreateNestedOneWithoutMembershipRolesInput
   membership: Prisma.MembershipCreateNestedOneWithoutRolesInput
   role: Prisma.RoleCreateNestedOneWithoutAssignmentsInput
 }
 
 export type MembershipRoleUncheckedCreateWithoutAssignedByInput = {
   id?: string
-  tenantId: string
+  tenantId?: string
   membershipId: string
   roleId: string
   assignedAt?: Date | string
@@ -641,7 +641,7 @@ export type MembershipRoleCreateWithoutMembershipInput = {
   id?: string
   assignedAt?: Date | string
   revokedAt?: Date | string | null
-  tenant: Prisma.TenantCreateNestedOneWithoutMembershipRolesInput
+  tenant?: Prisma.TenantCreateNestedOneWithoutMembershipRolesInput
   role: Prisma.RoleCreateNestedOneWithoutAssignmentsInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedRolesInput
 }
@@ -684,7 +684,7 @@ export type MembershipRoleCreateWithoutRoleInput = {
   id?: string
   assignedAt?: Date | string
   revokedAt?: Date | string | null
-  tenant: Prisma.TenantCreateNestedOneWithoutMembershipRolesInput
+  tenant?: Prisma.TenantCreateNestedOneWithoutMembershipRolesInput
   membership: Prisma.MembershipCreateNestedOneWithoutRolesInput
   assignedBy?: Prisma.UserCreateNestedOneWithoutAssignedRolesInput
 }
@@ -725,7 +725,7 @@ export type MembershipRoleUpdateManyWithWhereWithoutRoleInput = {
 
 export type MembershipRoleCreateManyAssignedByInput = {
   id?: string
-  tenantId: string
+  tenantId?: string
   membershipId: string
   roleId: string
   assignedAt?: Date | string

@@ -281,14 +281,14 @@ export type RoleCreateInput = {
   isSystem?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  tenant: Prisma.TenantCreateNestedOneWithoutRolesInput
+  tenant?: Prisma.TenantCreateNestedOneWithoutRolesInput
   permissions?: Prisma.RolePermissionCreateNestedManyWithoutRoleInput
   assignments?: Prisma.MembershipRoleCreateNestedManyWithoutRoleInput
 }
 
 export type RoleUncheckedCreateInput = {
   id?: string
-  tenantId: string
+  tenantId?: string
   key: string
   name: string
   description?: string | null
@@ -327,7 +327,7 @@ export type RoleUncheckedUpdateInput = {
 
 export type RoleCreateManyInput = {
   id?: string
-  tenantId: string
+  tenantId?: string
   key: string
   name: string
   description?: string | null
@@ -557,13 +557,13 @@ export type RoleCreateWithoutPermissionsInput = {
   isSystem?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  tenant: Prisma.TenantCreateNestedOneWithoutRolesInput
+  tenant?: Prisma.TenantCreateNestedOneWithoutRolesInput
   assignments?: Prisma.MembershipRoleCreateNestedManyWithoutRoleInput
 }
 
 export type RoleUncheckedCreateWithoutPermissionsInput = {
   id?: string
-  tenantId: string
+  tenantId?: string
   key: string
   name: string
   description?: string | null
@@ -621,13 +621,13 @@ export type RoleCreateWithoutAssignmentsInput = {
   isSystem?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
-  tenant: Prisma.TenantCreateNestedOneWithoutRolesInput
+  tenant?: Prisma.TenantCreateNestedOneWithoutRolesInput
   permissions?: Prisma.RolePermissionCreateNestedManyWithoutRoleInput
 }
 
 export type RoleUncheckedCreateWithoutAssignmentsInput = {
   id?: string
-  tenantId: string
+  tenantId?: string
   key: string
   name: string
   description?: string | null

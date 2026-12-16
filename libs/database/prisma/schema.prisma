@@ -41,7 +41,8 @@ enum SessionMethod {
 
 enum AuthLinkPurpose {
   INVITE
-  RESET
+  PASSWORD_RESET
+  EMAIL_VERIFY
 }
 
 enum SubscriptionStatus {
@@ -77,6 +78,7 @@ model User {
   sessions           Session[]
   authLinks          AuthLink[]       @relation("AuthLinkUser")
   createdAuthLinks   AuthLink[]       @relation("AuthLinkCreatedBy")
+  auditLogs          AuditLog[]       @relation("AuditLogActor")
 
   @@map("users")
 }
@@ -124,6 +126,7 @@ model Tenant {
   authLinks       AuthLink[]
   subscription    Subscription?
   invoices        Invoice[]
+  auditLogs       AuditLog[]
 
   @@index([status])
   @@map("tenants")
@@ -190,6 +193,8 @@ model Membership {
   tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   user      User   @relation(fields: [userId], references: [id], onDelete: Restrict)
   invitedBy User?  @relation("MembershipInvitedBy", fields: [invitedById], references: [id], onDelete: SetNull)
+
+  sessions Session[]
 
   roles MembershipRole[]
 
@@ -294,14 +299,16 @@ model ExchangeRate {
 
 // ---------- prijava ----------
 
-/// Sesija u jednom domu. Refresh token je nasumičan; u bazi je samo njegov heš (i prethodni,
-/// za otkrivanje krađe pri rotaciji). Promena doma = nova sesija.
+/// Jedna sesija = jedan uređaj u jednom domu. U bazi je samo SHA-256 heš refresh tokena.
 model Session {
   id                String        @id @default(uuid()) @db.Uuid
   userId            String        @map("user_id") @db.Uuid
   tenantId          String        @map("tenant_id") @db.Uuid
+  membershipId      String        @map("membership_id") @db.Uuid
   tokenHash         String        @unique @map("token_hash") @db.Char(64)
-  prevTokenHash     String?       @map("prev_token_hash") @db.Char(64)
+  /// Rotacija: posle osvežavanja ova sesija je opozvana i pokazuje na novu.
+  /// Ako stigne token sesije koja već ima replacedById → token je ukraden.
+  replacedById      String?       @unique @map("replaced_by_id") @db.Uuid
   method            SessionMethod
   userAgent         String?       @map("user_agent") @db.VarChar(300)
   ipAddress         String?       @map("ip_address") @db.VarChar(45)
@@ -313,8 +320,12 @@ model Session {
   absoluteExpiresAt DateTime      @map("absolute_expires_at") @db.Timestamptz(3)
   revokedAt         DateTime?     @map("revoked_at") @db.Timestamptz(3)
 
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  // Složeni ključ: sesija ne može da pokazuje na članstvo drugog doma
+  membership Membership @relation(fields: [tenantId, membershipId], references: [tenantId, id], onDelete: Cascade)
+  replacedBy Session?   @relation("SessionRotation", fields: [replacedById], references: [id], onDelete: SetNull)
+  replaces   Session?   @relation("SessionRotation")
 
   @@index([userId, tenantId])
   @@index([expiresAt])
@@ -378,4 +389,35 @@ model Invoice {
 
   @@index([tenantId, issuedAt])
   @@map("invoices")
+}
+/// Zapisnik radnji osoblja ("Aktivnosti"). Samo dopisivanje: app_user nema UPDATE ni DELETE.
+/// Čuva KOJA polja su menjana, ne i vrednosti (zdravstveni podaci ne idu u zapisnik).
+model AuditLog {
+  id            String   @id @default(uuid()) @db.Uuid
+  tenantId      String   @default(dbgenerated("app_tenant_id()")) @map("tenant_id") @db.Uuid
+  actorUserId   String?  @map("actor_user_id") @db.Uuid
+  /// Ime i prezime u trenutku radnje (ostaje tačno i kad se osoba preimenuje)
+  actorName     String?  @map("actor_name") @db.VarChar(150)
+  /// Radnja, npr. "patients.discharge", "staff.invite"
+  action        String   @db.VarChar(80)
+  /// Modul: patients, care, billing...
+  area          String   @db.VarChar(60)
+  entityType    String?  @map("entity_type") @db.VarChar(60)
+  entityId      String?  @map("entity_id") @db.Uuid
+  /// Čitljiv naziv stavke, npr. "Specifikacija 01.03–30.03"
+  entityLabel   String?  @map("entity_label") @db.VarChar(200)
+  /// Korisnik doma na koga se radnja odnosi (filter "po osobi")
+  subjectName   String?  @map("subject_name") @db.VarChar(150)
+  changedFields String[] @default([]) @map("changed_fields")
+  ipAddress     String?  @map("ip_address") @db.VarChar(45)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  actor  User?  @relation("AuditLogActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, createdAt(sort: Desc)])
+  @@index([tenantId, actorUserId, createdAt(sort: Desc)])
+  @@index([tenantId, entityType, entityId])
+  @@map("audit_logs")
 }

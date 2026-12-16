@@ -47,7 +47,8 @@ export type SessionMethod = (typeof SessionMethod)[keyof typeof SessionMethod]
 
 export const AuthLinkPurpose = {
   INVITE: 'INVITE',
-  RESET: 'RESET'
+  PASSWORD_RESET: 'PASSWORD_RESET',
+  EMAIL_VERIFY: 'EMAIL_VERIFY'
 } as const
 
 export type AuthLinkPurpose = (typeof AuthLinkPurpose)[keyof typeof AuthLinkPurpose]
