@@ -55,3 +55,6 @@ out
 
 # Prisma klijent (generiše se: pnpm db:generate / postinstall)
 src/generated/prisma
+
+# Prisma klijent (generiše se: pnpm db:generate / postinstall)
+libs/database/src/generated/
