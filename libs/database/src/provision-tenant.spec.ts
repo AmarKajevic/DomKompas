@@ -65,7 +65,9 @@ describe('provisionTenant', () => {
   });
 
   it('zauzeta adresa doma: greška, i ništa ne ostaje u bazi', async () => {
-    const before = await prisma.tenant.count();
+    // Brojimo samo domove OVOG testa: drugi spec fajlovi rade paralelno i prave/brišu svoje domove
+    const ownTenants = { where: { slug: { contains: suffix } } };
+    const before = await prisma.tenant.count(ownTenants);
     await expect(
       provisionTenant(prisma, {
         name: 'Duplikat',
@@ -73,7 +75,7 @@ describe('provisionTenant', () => {
         owner: { email: `drugi-${suffix}@test.rs`, firstName: 'A', lastName: 'B' },
       }),
     ).rejects.toThrow();
-    expect(await prisma.tenant.count()).toBe(before);
+    expect(await prisma.tenant.count(ownTenants)).toBe(before);
     expect(await prisma.user.findUnique({ where: { email: `drugi-${suffix}@test.rs` } })).toBeNull();
   });
 });

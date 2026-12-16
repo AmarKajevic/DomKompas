@@ -28,7 +28,8 @@ jobs:
     env:
       MIGRATE_DATABASE_URL: postgresql://app_owner:owner_dev@localhost:5432/domkompas?schema=public
       DATABASE_URL: postgresql://app_user:user_dev@localhost:5432/domkompas?schema=public
-
+      JWT_ACCESS_SECRET: ci-only-secret-never-used-in-production-0123456789
+      
     steps:
       - uses: actions/checkout@v4
         with:
