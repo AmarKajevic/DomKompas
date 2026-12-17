@@ -1,12 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { PrismaClient, PrismaPg } from './index';
-import { forTenant, inTenantTx } from './tenant';
+import { forTenant, inTenantTx, inUserTx } from './tenant';
 
 // Tabele koje IMAJU tenant_id, a namerno NEMAJU RLS (nivo platforme, vidi plan).
 // Svaka druga tabela sa tenant_id MORA imati RLS, inače test pada.
 const PLATFORM_TABLES = ['sessions', 'auth_links', 'subscriptions', 'invoices'];
 
 describe('izolacija domova (RLS)', () => {
+
+
   // Kao app_user, isto kao API u produkciji
   const connectionString = process.env['DATABASE_URL'];
   if (!connectionString) throw new Error('DATABASE_URL nije podešen (.env)');
@@ -16,6 +18,8 @@ describe('izolacija domova (RLS)', () => {
   let tenantB: string;
   let roleA: string;
   let roleB: string;
+    let personId: string;
+  let otherPersonId: string;
 
   beforeAll(async () => {
     // tenants nema RLS, pa app_user sme da ih pravi.
@@ -31,6 +35,11 @@ describe('izolacija domova (RLS)', () => {
     // iako baza ima DEFAULT. Kolonu tenant_id zato namerno izostavljamo.
     roleA = await createRoleWithDefaultTenant(prisma, tenantA, 'Uloga A');
     roleB = await createRoleWithDefaultTenant(prisma, tenantB, 'Uloga B');
+
+    personId = (await prisma.user.create({ data: { firstName: 'Dva', lastName: 'Doma' } })).id;
+    otherPersonId = (await prisma.user.create({ data: { firstName: 'Neko', lastName: 'Drugi' } })).id;
+    await inTenantTx(prisma, tenantA, (tx) => tx.membership.create({ data: { userId: personId, status: 'ACTIVE' } }));
+    await inTenantTx(prisma, tenantB, (tx) => tx.membership.create({ data: { userId: personId, status: 'ACTIVE' } }));
   });
 
   afterAll(async () => {
@@ -39,7 +48,10 @@ describe('izolacija domova (RLS)', () => {
     // Prvo uloge (svaka u svom domu), pa domovi (FK je RESTRICT)
     await inTenantTx(prisma, tenantA, (tx) => tx.role.deleteMany({}));
     await inTenantTx(prisma, tenantB, (tx) => tx.role.deleteMany({}));
+     await inTenantTx(prisma, tenantA, (tx) => tx.membership.deleteMany({}));
+    await inTenantTx(prisma, tenantB, (tx) => tx.membership.deleteMany({}));
     await prisma.tenant.deleteMany({ where: { id: { in: [tenantA, tenantB] } } });
+    await prisma.user.deleteMany({ where: { id: { in: [personId, otherPersonId] } } });
     await prisma.$disconnect();
   });
 
@@ -107,6 +119,27 @@ describe('izolacija domova (RLS)', () => {
     await expect(
       inTenantTx(prisma, tenantA, (tx) => tx.auditLog.updateMany({ data: { action: 'x' } })),
     ).rejects.toThrow(/permission denied/i);
+  });
+    it('osoba vidi svoja članstva u svim domovima', async () => {
+    const own = await inUserTx(prisma, personId, (tx) => tx.membership.findMany());
+    expect(own.map((m) => m.tenantId).sort()).toEqual([tenantA, tenantB].sort());
+  });
+
+  it('osoba ne vidi tuđa članstva', async () => {
+    const seen = await inUserTx(prisma, otherPersonId, (tx) => tx.membership.findMany());
+    expect(seen).toEqual([]);
+  });
+
+  it('kontekst osobe ne daje pristup podacima doma', async () => {
+    const roles = await inUserTx(prisma, personId, (tx) => tx.role.findMany());
+    expect(roles).toEqual([]);
+  });
+
+  it('kontekst osobe ne dozvoljava izmenu članstava (politika je samo SELECT)', async () => {
+    const res = await inUserTx(prisma, personId, (tx) =>
+      tx.membership.updateMany({ where: { userId: personId }, data: { status: 'SUSPENDED' } }),
+    );
+    expect(res.count).toBe(0);
   });
 });
 

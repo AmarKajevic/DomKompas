@@ -1,49 +1,77 @@
-import { Body, Controller, HttpCode, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
-import type { Request, Response } from 'express';
-import { LoginRequest, type LoginResponse } from '@dom-kompas/contracts';
-import { ZodPipe } from '../core/validation/zod.pipe';
-import { AuthService } from './auth.service';
-import { SESSION_ABSOLUTE_MS, SessionsService } from './session.service';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Post,
+  Req,
+  Res,
+  UnauthorizedException,
+} from "@nestjs/common";
+import type { Request, Response } from "express";
+import {
+  LoginRequest,
+  MeResponse,
+  type LoginResponse,
+} from "@dom-kompas/contracts";
+import { ZodPipe } from "../core/validation/zod.pipe";
+import { AuthService } from "./auth.service";
+import { SESSION_ABSOLUTE_MS, SessionsService } from "./session.service";
+import { Public } from "../core/auth/public.decorator";
+import { AuthContext, CurrentAuth } from "../core/auth/auth-context";
 
-
-export const REFRESH_COOKIE = 'dk_refresh';
+export const REFRESH_COOKIE = "dk_refresh";
 
 // Opcije kolačića na JEDNOM mestu: postavljanje i brisanje moraju imati
 // isti path, inače pregledač ne briše kolačić (vidi clearRefreshCookie).
 const cookieOptions = () => ({
   httpOnly: true,
-  secure: process.env['NODE_ENV'] === 'production',
-  sameSite: 'lax' as const,
-  path: '/api/auth',
+  secure: process.env["NODE_ENV"] === "production",
+  sameSite: "lax" as const,
+  path: "/api/auth",
 });
 
-@Controller('auth')
+@Controller("auth")
 export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly sessions: SessionsService,
   ) {}
 
-  @Post('login')
+  @Public()
+  @Post("login")
   @HttpCode(200)
   async login(
     @Body(new ZodPipe(LoginRequest)) body: LoginRequest,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<LoginResponse> {
-    const { accessToken, refreshToken } = await this.auth.login(body, meta(req));
+    const { accessToken, refreshToken } = await this.auth.login(
+      body,
+      meta(req),
+    );
     setRefreshCookie(res, refreshToken);
     return { accessToken };
   }
 
-  @Post('refresh')
+  @Public()
+  @Post("refresh")
   @HttpCode(200)
-  async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<LoginResponse> {
+  async refresh(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<LoginResponse> {
     const token: unknown = req.cookies?.[REFRESH_COOKIE];
-    if (typeof token !== 'string' || !token) throw new UnauthorizedException('Sesija nije važeća. Prijavite se ponovo.');
+    if (typeof token !== "string" || !token)
+      throw new UnauthorizedException(
+        "Sesija nije važeća. Prijavite se ponovo.",
+      );
 
     try {
-      const { accessToken, refreshToken } = await this.auth.refresh(token, meta(req));
+      const { accessToken, refreshToken } = await this.auth.refresh(
+        token,
+        meta(req),
+      );
       setRefreshCookie(res, refreshToken);
       return { accessToken };
     } catch (error) {
@@ -53,21 +81,33 @@ export class AuthController {
     }
   }
 
-  @Post('logout')
+  @Public()
+  @Post("logout")
   @HttpCode(204) // 204 = uspeh, bez tela odgovora
-  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
+  async logout(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<void> {
     const token: unknown = req.cookies?.[REFRESH_COOKIE];
-    if (typeof token === 'string' && token) await this.sessions.revokeByToken(token);
+    if (typeof token === "string" && token)
+      await this.sessions.revokeByToken(token);
     clearRefreshCookie(res);
+  }
+  @Get("me")
+  me(@CurrentAuth() auth: AuthContext): Promise<MeResponse> {
+    return this.auth.me(auth);
   }
 }
 
 function meta(req: Request) {
-  return { ip: req.ip ?? 'unknown', userAgent: req.headers['user-agent'] };
+  return { ip: req.ip ?? "unknown", userAgent: req.headers["user-agent"] };
 }
 
 function setRefreshCookie(res: Response, token: string) {
-  res.cookie(REFRESH_COOKIE, token, { ...cookieOptions(), maxAge: SESSION_ABSOLUTE_MS });
+  res.cookie(REFRESH_COOKIE, token, {
+    ...cookieOptions(),
+    maxAge: SESSION_ABSOLUTE_MS,
+  });
 }
 
 function clearRefreshCookie(res: Response) {

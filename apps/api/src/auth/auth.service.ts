@@ -6,11 +6,13 @@ import {
 import { JwtService } from "@nestjs/jwt";
 import { hash, verify } from "@node-rs/argon2";
 import { createHash, randomBytes } from "node:crypto";
-import { inTenantTx } from "@dom-kompas/database";
-import type { LoginRequest } from "@dom-kompas/contracts";
+import { inTenantTx, inUserTx } from "@dom-kompas/database";
+import type { LoginRequest, MeResponse } from "@dom-kompas/contracts";
 import { PrismaService } from "../app/prisma/prisma.service";
 import { RateLimitService } from "../core/rate-limit/rate-limit.service";
 import { SessionsService } from "./session.service";
+import { PermissionsService } from "../core/auth/permissions.service";
+import { AuthContext } from "../core/auth/auth-context";
 
 // const DAY = 24 * 60 * 60 * 1000;
 // export const SESSION_IDLE_MS = 7 * DAY;
@@ -29,6 +31,7 @@ export class AuthService implements OnModuleInit {
     private readonly jwt: JwtService,
     private readonly rateLimit: RateLimitService,
     private readonly sessions: SessionsService,
+    private readonly permissions: PermissionsService
   ) {}
 
   // Heš za poređenje kad osoba ne postoji: ista cena kao prava provera
@@ -96,6 +99,31 @@ export class AuthService implements OnModuleInit {
       accessToken: await this.signAccessToken(session),
       refreshToken: token,
     };
+  }
+    async me(auth: AuthContext): Promise<MeResponse> {
+    // Četiri nezavisna upita → paralelno. Ukupno traje koliko najsporiji, a ne zbir sva četiri.
+    const [user, tenant, permissions, memberships] = await Promise.all([
+      this.prisma.user.findUniqueOrThrow({
+        where: { id: auth.userId },
+        select: { id: true, firstName: true, lastName: true, email: true },
+      }),
+      this.prisma.tenant.findUniqueOrThrow({
+        where: { id: auth.tenantId },
+        select: { id: true, name: true, slug: true },
+      }),
+      this.permissions.forMembership(auth.tenantId, auth.membershipId),
+      // Kontekst OSOBE (ne doma): politika own_memberships pušta njena članstva iz svih domova
+      inUserTx(this.prisma, auth.userId, (tx) =>
+        tx.membership.findMany({
+          // userId piše i ovde, iako ga politika već filtrira: dve provere su bolje od jedne
+          where: { userId: auth.userId, status: 'ACTIVE', tenant: { status: 'ACTIVE' } },
+          select: { tenant: { select: { id: true, name: true, slug: true } } },
+          orderBy: { tenant: { name: 'asc' } },
+        }),
+      ),
+    ]);
+
+    return { user, tenant, permissions, tenants: memberships.map((m) => m.tenant) };
   }
 
   // Jedno mesto koje zna šta je u access tokenu

@@ -8,4 +8,19 @@ export const LoginRequest = z.object({
 export type LoginRequest = z.infer<typeof LoginRequest>;
 
 export const LoginResponse = z.object({ accessToken: z.string() });
-export type LoginResponse = z.infer<typeof LoginResponse>;
+export type LoginResponse = z.infer<typeof LoginResponse>
+
+const TenantSummary = z.object({ id: z.string(), name: z.string(), slug: z.string() });
+
+export const MeResponse = z.object({
+  user: z.object({
+    id: z.string(),
+    firstName: z.string(),
+    lastName: z.string(),
+    email: z.string().nullable(), // sestra sa korisničkim imenom nema e-mail
+  }),
+  tenant: TenantSummary,           // dom u kom je sesija
+  permissions: z.array(z.string()),
+  tenants: z.array(TenantSummary), // svi domovi u kojima je osoba aktivan član
+});
+export type MeResponse = z.infer<typeof MeResponse>;

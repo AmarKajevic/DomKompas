@@ -6,6 +6,7 @@ import { inTenantTx, provisionTenant } from '@dom-kompas/database';
 import { AppModule } from '../app/app.module';
 import { configureApp } from '../app/configure-app';
 import { PrismaService } from '../app/prisma/prisma.service';
+import { INestApplication } from '@nestjs/common';
 
 export const TEST_PASSWORD = 'tacna-lozinka-123';
 
@@ -42,4 +43,13 @@ export function refreshCookieFrom(res: request.Response): string {
   const cookie = raw?.find((c) => c.startsWith('dk_refresh='));
   if (!cookie) throw new Error('Odgovor nema dk_refresh kolačić');
   return cookie.split(';')[0];
+}
+
+/** Prijava → access token i refresh kolačić. */
+export async function login(app: INestApplication, tenantSlug: string, loginName: string, password = TEST_PASSWORD) {
+  const res = await request(app.getHttpServer())
+    .post('/api/auth/login')
+    .send({ tenantSlug, login: loginName, password });
+  if (res.status !== 200) throw new Error(`Prijava nije uspela: ${res.status} ${JSON.stringify(res.body)}`);
+  return { accessToken: res.body.accessToken as string, cookie: refreshCookieFrom(res) };
 }
