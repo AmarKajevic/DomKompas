@@ -5,7 +5,7 @@ import {
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { hash, verify } from "@node-rs/argon2";
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { inTenantTx, inUserTx } from "@dom-kompas/database";
 import type { LoginRequest, MeResponse } from "@dom-kompas/contracts";
 import { PrismaService } from "../app/prisma/prisma.service";

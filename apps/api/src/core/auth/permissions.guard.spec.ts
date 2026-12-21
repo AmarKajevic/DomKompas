@@ -10,7 +10,7 @@ import { ANY_MEMBER, REQUIRED_PERMISSIONS } from './permission.decorator';
 
 // Lažni ExecutionContext: guard-u trebaju samo handler i klasa (za metadata i log)
 const context = {
-  getHandler: () => function nekaRuta() {},
+  getHandler: () => function nekaRuta() { return undefined; },
   getClass: () => class NekiController {},
 } as unknown as ExecutionContext;
 
