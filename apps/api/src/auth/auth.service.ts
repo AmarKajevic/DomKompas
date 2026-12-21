@@ -1,4 +1,6 @@
 import {
+  BadRequestException,
+  ForbiddenException,
   Injectable,
   OnModuleInit,
   UnauthorizedException,
@@ -19,6 +21,8 @@ import { AuthContext } from "../core/auth/auth-context";
 // export const SESSION_ABSOLUTE_MS = 30 * DAY;
 
 const INVALID = "Pogrešni podaci za prijavu";
+const NO_ACCESS = "Nemate pristup ovom domu.";
+
 
 // export const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
 
@@ -125,6 +129,43 @@ export class AuthService implements OnModuleInit {
 
     return { user, tenant, permissions:[...permissions].sort(), tenants: memberships.map((m) => m.tenant) };
   }
+
+  async switchTenant(auth: AuthContext, targetTenantId: string, meta: { ip: string; userAgent?: string }) {
+    if (targetTenantId === auth.tenantId) throw new BadRequestException('Već ste u ovom domu.');
+
+    // Tri nezavisna čitanja → paralelno
+    const [current, tenant, user] = await Promise.all([
+      // Trenutna sesija: guard je već potvrdio da je živa. Treba nam zbog roka i načina prijave.
+      this.prisma.session.findUniqueOrThrow({ where: { id: auth.sessionId } }),
+      this.prisma.tenant.findUnique({ where: { id: targetTenantId } }),
+      this.prisma.user.findUniqueOrThrow({ where: { id: auth.userId } }),
+    ]);
+
+    // Članstvo u CILJNOM domu. userId je iz potpisanog tokena, ne iz zahteva:
+    // niko ne može da traži tuđe članstvo.
+    const membership =
+      tenant?.status === 'ACTIVE'
+        ? await inTenantTx(this.prisma, tenant.id, (tx) =>
+            tx.membership.findFirst({ where: { userId: auth.userId } }),
+          )
+        : null;
+
+    // Isti odgovor za: dom ne postoji / dom nije aktivan / nije član / članstvo nije aktivno
+    if (!tenant || !membership || membership.status !== 'ACTIVE' || user.status !== 'ACTIVE') {
+      throw new ForbiddenException(NO_ACCESS);
+    }
+
+    const { session, token } = await this.sessions.replace(current, {
+      userId: auth.userId,
+      tenantId: tenant.id,
+      membershipId: membership.id,
+      ip: meta.ip,
+      userAgent: meta.userAgent,
+    });
+
+    return { accessToken: await this.signAccessToken(session), refreshToken: token };
+  }
+
 
   // Jedno mesto koje zna šta je u access tokenu
   private signAccessToken(s: {

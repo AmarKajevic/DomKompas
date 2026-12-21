@@ -69,3 +69,17 @@ export async function addMember(prisma: PrismaService, tenantId: string, roleKey
 
   return { userId: user.id, membershipId, username };
 }
+
+/** Ista osoba (isti e-mail) postaje aktivan vlasnik JOŠ jednog doma. */
+export async function addSecondTenantForOwner(prisma: PrismaService, owner: { slug: string; email: string }) {
+  const slug = `${owner.slug}-2`;
+  const t = await provisionTenant(prisma, {
+    name: `Drugi ${owner.slug}`,
+    slug,
+    owner: { email: owner.email, firstName: 'Test', lastName: 'Vlasnik' },
+  });
+  await inTenantTx(prisma, t.tenantId, (tx) =>
+    tx.membership.update({ where: { id: t.ownerMembershipId }, data: { status: 'ACTIVE' } }),
+  );
+  return { ...t, slug };
+}
