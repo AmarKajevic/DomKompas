@@ -2,7 +2,7 @@ import { Test } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
 import { hash } from '@node-rs/argon2';
 import request from 'supertest';
-import { inTenantTx, provisionTenant } from '@dom-kompas/database';
+import { inTenantTx, provisionTenant, SystemRoleKey } from '@dom-kompas/database';
 import { AppModule } from '../app/app.module';
 import { configureApp } from '../app/configure-app';
 import { PrismaService } from '../app/prisma/prisma.service';
@@ -52,4 +52,20 @@ export async function login(app: INestApplication, tenantSlug: string, loginName
     .send({ tenantSlug, login: loginName, password });
   if (res.status !== 200) throw new Error(`Prijava nije uspela: ${res.status} ${JSON.stringify(res.body)}`);
   return { accessToken: res.body.accessToken as string, cookie: refreshCookieFrom(res) };
+}
+
+export async function addMember(prisma: PrismaService, tenantId: string, roleKey: SystemRoleKey) {
+  const username = `clan-${randomUUID().slice(0, 8)}`;
+  const user = await prisma.user.create({
+    data: { firstName: 'Test', lastName: roleKey, passwordHash: await hash(TEST_PASSWORD) },
+  });
+
+  const membershipId = await inTenantTx(prisma, tenantId, async (tx) => {
+    const role = await tx.role.findFirstOrThrow({ where: { key: roleKey } });
+    const m = await tx.membership.create({ data: { userId: user.id, username, status: 'ACTIVE' } });
+    await tx.membershipRole.create({ data: { membershipId: m.id, roleId: role.id } });
+    return m.id;
+  });
+
+  return { userId: user.id, membershipId, username };
 }

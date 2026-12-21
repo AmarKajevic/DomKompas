@@ -19,6 +19,7 @@ import { AuthService } from "./auth.service";
 import { SESSION_ABSOLUTE_MS, SessionsService } from "./session.service";
 import { Public } from "../core/auth/public.decorator";
 import { AuthContext, CurrentAuth } from "../core/auth/auth-context";
+import { AnyMember } from "../core/auth/permission.decorator";
 
 export const REFRESH_COOKIE = "dk_refresh";
 
@@ -93,6 +94,7 @@ export class AuthController {
       await this.sessions.revokeByToken(token);
     clearRefreshCookie(res);
   }
+  @AnyMember()
   @Get("me")
   me(@CurrentAuth() auth: AuthContext): Promise<MeResponse> {
     return this.auth.me(auth);

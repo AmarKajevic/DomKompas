@@ -123,7 +123,7 @@ export class AuthService implements OnModuleInit {
       ),
     ]);
 
-    return { user, tenant, permissions, tenants: memberships.map((m) => m.tenant) };
+    return { user, tenant, permissions:[...permissions].sort(), tenants: memberships.map((m) => m.tenant) };
   }
 
   // Jedno mesto koje zna šta je u access tokenu
