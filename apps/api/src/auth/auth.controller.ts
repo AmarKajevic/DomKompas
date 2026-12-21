@@ -12,6 +12,7 @@ import type { Request, Response } from "express";
 import {
   LoginRequest,
   MeResponse,
+  SwitchTenantRequest,
   type LoginResponse,
 } from "@dom-kompas/contracts";
 import { ZodPipe } from "../core/validation/zod.pipe";
@@ -98,6 +99,20 @@ export class AuthController {
   @Get("me")
   me(@CurrentAuth() auth: AuthContext): Promise<MeResponse> {
     return this.auth.me(auth);
+  }
+
+    @AnyMember()
+  @Post('switch-tenant')
+  @HttpCode(200)
+  async switchTenant(
+    @CurrentAuth() auth: AuthContext,
+    @Body(new ZodPipe(SwitchTenantRequest)) body: SwitchTenantRequest,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<LoginResponse> {
+    const { accessToken, refreshToken } = await this.auth.switchTenant(auth, body.tenantId, meta(req));
+    setRefreshCookie(res, refreshToken);
+    return { accessToken };
   }
 }
 

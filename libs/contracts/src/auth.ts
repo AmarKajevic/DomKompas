@@ -23,4 +23,10 @@ export const MeResponse = z.object({
   permissions: z.array(z.string()),
   tenants: z.array(TenantSummary), // svi domovi u kojima je osoba aktivan član
 });
+
+export const SwitchTenantRequest = z.object({
+  tenantId: z.uuid(),
+});
+export type SwitchTenantRequest = z.infer<typeof SwitchTenantRequest>;
+
 export type MeResponse = z.infer<typeof MeResponse>;

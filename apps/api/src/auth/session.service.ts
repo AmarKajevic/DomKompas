@@ -29,6 +29,29 @@ type RequestMeta = { ip: string; userAgent?: string };
 export class SessionsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  replace(
+    old: {id: string; method:'PASSWORD' | 'GOOGLE'; absoluteExpiresAt: Date },
+    next: {userId: string; tenantId: string; membershipId: string; ip:string; userAgent?:string;},
+
+  ){
+    return this.prisma.$transaction(async (tx) => {
+        const created = await this.create(
+            {...next, method: old.method, absoluteExpiresAt: old.absoluteExpiresAt}, tx
+        )
+
+        const claimed = await tx.session.updateMany({
+            where: { id: old.id, revokedAt:null},
+            data: {revokedAt: new Date(), replacedById: created.session.id}
+        })
+
+        if(claimed.count !== 1) throw new UnauthorizedException(INVALID_SESSION)
+
+            return created;
+    })
+
+
+  }
+
   /**
    * Nova sesija. Vraća sesiju i SIROV token. Sirov token ide samo u kolačić,
    * u bazi je heš. Prima `db` da bi radio i unutar transakcije (rotacija).
@@ -92,32 +115,43 @@ export class SessionsService {
     }
 
     // ── 4. Rotacija: nova sesija + opoziv stare, SVE ILI NIŠTA ────────
-    return this.prisma.$transaction(async (tx) => {
-      const next = await this.create(
-        {
-          userId: old.userId,
-          tenantId: old.tenantId,
-          membershipId: old.membershipId,
-          method: old.method,
-          ip: meta.ip,
-          userAgent: meta.userAgent,
-          absoluteExpiresAt: old.absoluteExpiresAt, // ← rok od 30 dana se NE pomera
-        },
-        tx,
-      );
+    // return this.prisma.$transaction(async (tx) => {
+    //   const next = await this.create(
+    //     {
+    //       userId: old.userId,
+    //       tenantId: old.tenantId,
+    //       membershipId: old.membershipId,
+    //       method: old.method,
+    //       ip: meta.ip,
+    //       userAgent: meta.userAgent,
+    //       absoluteExpiresAt: old.absoluteExpiresAt, // ← rok od 30 dana se NE pomera
+    //     },
+    //     tx,
+    //   );
 
-      // "Zauzmi" staru sesiju samo ako je JOŠ uvek aktivna (revokedAt: null).
-      const claimed = await tx.session.updateMany({
-        where: { id: old.id, revokedAt: null },
-        data: { revokedAt: new Date(), replacedById: next.session.id },
-      });
+    //   // "Zauzmi" staru sesiju samo ako je JOŠ uvek aktivna (revokedAt: null).
+    //   const claimed = await tx.session.updateMany({
+    //     where: { id: old.id, revokedAt: null },
+    //     data: { revokedAt: new Date(), replacedById: next.session.id },
+    //   });
 
-      // 0 = neki drugi zahtev je istu sesiju rotirao između našeg čitanja i ovog upisa.
-      // Bacanje greške poništava celu transakciju, pa i novu sesiju iznad.
-      if (claimed.count !== 1) throw new UnauthorizedException(INVALID_SESSION);
+    //   // 0 = neki drugi zahtev je istu sesiju rotirao između našeg čitanja i ovog upisa.
+    //   // Bacanje greške poništava celu transakciju, pa i novu sesiju iznad.
+    //   if (claimed.count !== 1) throw new UnauthorizedException(INVALID_SESSION);
 
-      return next;
-    });
+    //   return next;
+    // });
+    
+
+
+    // -t. Rotacija: ista osoba, isti dom, novi token------------
+    return this.replace(old, {
+        userId: old.userId,
+        tenantId: old.tenantId,
+        membershipId: old.membershipId,
+        ip: meta.ip,
+        userAgent: meta.userAgent
+    })
   }
 
   /** Odjava: opozovi sesiju ovog tokena (ako postoji i ako je aktivna). */
